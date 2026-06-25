@@ -16,7 +16,8 @@ function Sparkline({ values, color }: { values: number[]; color: string }) {
   const min = Math.min(...values);
   const max = Math.max(...values);
   const range = max - min || 1;
-  const w = 80, h = 28;
+  const w = 80,
+    h = 28;
   const pts = values.map((v, i) => {
     const x = (i / (values.length - 1)) * w;
     const y = h - ((v - min) / range) * h;
@@ -37,7 +38,14 @@ function Sparkline({ values, color }: { values: number[]; color: string }) {
 }
 
 const HEADLINE_WORDS_AR = ["تتبّع", "السوق", "المصري", "لحظةً", "بلحظة"];
-const HEADLINE_WORDS_EN = ["Track", "Egyptian", "Markets", "in", "Real", "Time"];
+const HEADLINE_WORDS_EN = [
+  "Track",
+  "Egyptian",
+  "Markets",
+  "in",
+  "Real",
+  "Time",
+];
 
 const PILLS = [
   { icon: Shield, ar: "بيانات موثوقة", en: "Reliable Data" },
@@ -60,7 +68,9 @@ export default function HeroSection() {
   const usdRate = currencyData?.egpRates?.USD ?? 0;
   const sentiment = aiSummary?.sentiment ?? "neutral";
   const sentimentInfo = SENTIMENT_MAP[sentiment] ?? SENTIMENT_MAP.neutral;
-  const sentimentLabel = isAr ? sentimentInfo.ar : (aiSummary?.sentiment ?? "neutral");
+  const sentimentLabel = isAr
+    ? sentimentInfo.ar
+    : (aiSummary?.sentiment ?? "neutral");
 
   const goldSpark = [3040, 3065, 3058, 3090, 3080, 3110, 3095, gold21 || 3100];
   const usdSpark = [50.5, 51.2, 51.8, 52.0, 52.3, 52.5, 52.7, usdRate || 52.9];
@@ -82,8 +92,10 @@ export default function HeroSection() {
             linear-gradient(90deg, rgba(212,168,67,0.06) 1px, transparent 1px)
           `,
           backgroundSize: "60px 60px",
-          maskImage: "radial-gradient(ellipse 80% 75% at 50% 45%, black 15%, transparent 85%)",
-          WebkitMaskImage: "radial-gradient(ellipse 80% 75% at 50% 45%, black 15%, transparent 85%)",
+          maskImage:
+            "radial-gradient(ellipse 80% 75% at 50% 45%, black 15%, transparent 85%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 80% 75% at 50% 45%, black 15%, transparent 85%)",
         }}
       />
       {/* Orb 1 — gold top-right (hidden on mobile) */}
@@ -112,11 +124,14 @@ export default function HeroSection() {
       {/* ── Content ── */}
       <div className="container relative z-[1] flex max-w-[960px] flex-col items-center text-center gap-0">
         {/* 1. Live badge */}
-        <motion.div variants={fadeIn} initial="hidden" animate="visible" className="mb-7">
+        <motion.div
+          variants={fadeIn}
+          initial="hidden"
+          animate="visible"
+          className="mb-7"
+        >
           <span className="inline-flex items-center gap-2 rounded-full border border-[color:var(--border-gold)] bg-[color:var(--gold-dim)] px-[18px] py-[7px] text-[13px] font-semibold text-[color:var(--gold)]">
-            <span
-              className="inline-block h-[7px] w-[7px] rounded-full bg-[color:var(--green)] shadow-[0_0_6px_var(--green)] animate-[pulse-hero_2s_ease-in-out_infinite]"
-            />
+            <span className="inline-block h-[7px] w-[7px] rounded-full bg-[color:var(--green)] shadow-[0_0_6px_var(--green)] animate-[pulse-hero_2s_ease-in-out_infinite]" />
             {isAr ? "تحديث مباشر" : "Live Updates"}
           </span>
         </motion.div>
@@ -138,12 +153,17 @@ export default function HeroSection() {
               key={`${word}-${i}`}
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.1, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                delay: 0.1 + i * 0.1,
+                duration: 0.55,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="inline-block"
               style={
                 i === 0
                   ? {
-                      background: "linear-gradient(135deg, #FFFFFF 0%, #F8E08A 50%, #D4A843 100%)",
+                      background:
+                        "linear-gradient(135deg, #FFFFFF 0%, #F8E08A 50%, #D4A843 100%)",
                       WebkitBackgroundClip: "text",
                       WebkitTextFillColor: "transparent",
                       backgroundClip: "text",
@@ -177,15 +197,22 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-5%" }}
-            transition={{ delay: 0.1, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              delay: 0.1,
+              duration: 0.55,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             dir={isAr ? "rtl" : "ltr"}
             className="relative overflow-hidden rounded-[var(--r-lg)] border border-[color:var(--border-gold)] p-5"
             style={{
-              background: "linear-gradient(135deg, rgba(212,168,67,0.08), var(--bg-card))",
+              background:
+                "linear-gradient(135deg, rgba(212,168,67,0.08), var(--bg-card))",
               textAlign: isAr ? "right" : "left",
             }}
           >
-            <div className={`absolute top-4 opacity-30 ${isAr ? "left-4" : "right-4"}`}>
+            <div
+              className={`absolute top-4 opacity-30 ${isAr ? "left-4" : "right-4"}`}
+            >
               <LottieGoldCoin size={40} />
             </div>
             <div className="mb-2 text-[12px] font-medium text-[color:var(--text-3)]">
@@ -194,7 +221,12 @@ export default function HeroSection() {
             {isLoading || !gold21 ? (
               <div className="skeleton mb-2 h-8 w-[70%] rounded" />
             ) : (
-              <AnimatedNumber value={gold21} lang={lang} decimals={2} style={{ fontSize: 26, fontWeight: 800, color: "var(--gold)" }} />
+              <AnimatedNumber
+                value={gold21}
+                lang={lang}
+                decimals={2}
+                style={{ fontSize: 26, fontWeight: 800, color: "var(--gold)" }}
+              />
             )}
             <div className="mb-2 text-[11px] text-[color:var(--text-3)]">
               {isAr ? "جنيه / جرام" : "EGP / gram"}
@@ -210,15 +242,22 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-5%" }}
-            transition={{ delay: 0.2, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              delay: 0.2,
+              duration: 0.55,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             dir={isAr ? "rtl" : "ltr"}
             className="relative overflow-hidden rounded-[var(--r-lg)] border border-[rgba(59,130,246,0.25)] p-5"
             style={{
-              background: "linear-gradient(135deg, rgba(59,130,246,0.08), var(--bg-card))",
+              background:
+                "linear-gradient(135deg, rgba(59,130,246,0.08), var(--bg-card))",
               textAlign: isAr ? "right" : "left",
             }}
           >
-            <div className={`absolute top-4 opacity-30 ${isAr ? "left-4" : "right-4"}`}>
+            <div
+              className={`absolute top-4 opacity-30 ${isAr ? "left-4" : "right-4"}`}
+            >
               <LottieExchange size={40} />
             </div>
             <div className="mb-2 text-[12px] font-medium text-[color:var(--text-3)]">
@@ -227,7 +266,12 @@ export default function HeroSection() {
             {isLoading || !usdRate ? (
               <div className="skeleton mb-2 h-8 w-[70%] rounded" />
             ) : (
-              <AnimatedNumber value={usdRate} lang="en" decimals={2} style={{ fontSize: 26, fontWeight: 800, color: "var(--blue)" }} />
+              <AnimatedNumber
+                value={usdRate}
+                lang="en"
+                decimals={2}
+                style={{ fontSize: 26, fontWeight: 800, color: "var(--blue)" }}
+              />
             )}
             <div className="mb-2 text-[11px] text-[color:var(--text-3)]">
               {isAr ? "جنيه مصري" : "Egyptian Pound"}
@@ -245,19 +289,26 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-5%" }}
-            transition={{ delay: 0.3, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              delay: 0.3,
+              duration: 0.55,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             dir={isAr ? "rtl" : "ltr"}
             className="relative overflow-hidden rounded-[var(--r-lg)] border border-[rgba(139,92,246,0.25)] p-5 sm:col-span-2 lg:col-span-1"
             style={{
-              background: "linear-gradient(135deg, rgba(139,92,246,0.08), var(--bg-card))",
+              background:
+                "linear-gradient(135deg, rgba(139,92,246,0.08), var(--bg-card))",
               textAlign: isAr ? "right" : "left",
             }}
           >
-            <div className={`absolute top-4 opacity-30 ${isAr ? "left-4" : "right-4"}`}>
+            <div
+              className={`absolute top-4 opacity-30 ${isAr ? "left-4" : "right-4"}`}
+            >
               <LottieAI size={40} />
             </div>
             <div className="mb-2 text-[12px] font-medium text-[color:var(--text-3)]">
-              {isAr ? "مزاج السوق" : "Market Mood"}
+              {isAr ? "حالة السوق" : "Market Mood"}
             </div>
             <div
               className="mb-2 min-h-8 text-2xl font-extrabold"
@@ -289,7 +340,10 @@ export default function HeroSection() {
               whileHover={{ y: -2, scale: 1.04 }}
               transition={{ type: "spring", stiffness: 400, damping: 20 }}
               className="inline-flex cursor-default items-center gap-2 rounded-full border border-[rgba(212,168,67,0.2)] px-[18px] py-2 pe-[18px] ps-2.5 text-[13px] font-medium text-[color:var(--text-2)] backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.04)]"
-              style={{ background: "linear-gradient(135deg, rgba(212,168,67,0.08) 0%, rgba(17,28,48,0.6) 100%)" }}
+              style={{
+                background:
+                  "linear-gradient(135deg, rgba(212,168,67,0.08) 0%, rgba(17,28,48,0.6) 100%)",
+              }}
             >
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[rgba(212,168,67,0.2)] bg-[rgba(212,168,67,0.12)]">
                 <Icon size={12} className="text-[color:var(--gold)]" />
@@ -309,7 +363,10 @@ export default function HeroSection() {
           <span className="text-[12px] tracking-widest text-[color:var(--text-3)]">
             {isAr ? "اكتشف المزيد" : "Explore"}
           </span>
-          <motion.div animate={{ y: [0, 6, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}>
+          <motion.div
+            animate={{ y: [0, 6, 0] }}
+            transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+          >
             <ChevronDown size={20} className="text-[color:var(--text-3)]" />
           </motion.div>
         </motion.div>

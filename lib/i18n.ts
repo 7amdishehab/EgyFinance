@@ -18,7 +18,7 @@ export const translations = {
         "أسعار الذهب والعملات والأسواق العالمية — كل البيانات في مكان واحد",
       gold21k: "ذهب عيار ٢١",
       usdRate: "الدولار الأمريكي",
-      marketMood: "مزاج السوق",
+      marketMood: "حالة السوق",
       egpPerGram: "جنيه/جرام",
       egyptianPound: "جنيه مصري",
       aiAnalysis: "تحليل ذكاء اصطناعي",
@@ -114,8 +114,7 @@ export const translations = {
       badge: "Live Egyptian Financial Market Tracker",
       titleLine1: "Track Egyptian Markets",
       titleLine2: "in Real Time",
-      subtitle:
-        "Gold, currencies, and global markets — all data in one place",
+      subtitle: "Gold, currencies, and global markets — all data in one place",
       gold21k: "21K Gold",
       usdRate: "USD Rate",
       marketMood: "Market Mood",
