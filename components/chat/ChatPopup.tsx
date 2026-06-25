@@ -2,7 +2,17 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Trash2, BarChart2, Award, DollarSign, Newspaper, Send, ArrowUp, Bot } from "lucide-react";
+import {
+  X,
+  Trash2,
+  BarChart2,
+  Award,
+  DollarSign,
+  Newspaper,
+  Send,
+  ArrowUp,
+  Bot,
+} from "lucide-react";
 import { useChatStore } from "@/store/chatStore";
 import { useLangStore } from "@/store/langStore";
 import { useMarketStore } from "@/store/marketStore";
@@ -19,14 +29,39 @@ interface QuickAction {
 }
 
 const QUICK_ACTIONS: QuickAction[] = [
-  { icon: <BarChart2 size={12} />, labelAr: "تقرير اليوم",  labelEn: "Daily Report",  msgAr: "أريد تقرير اليوم",                           msgEn: "Generate daily report" },
-  { icon: <Award size={12} />,     labelAr: "أسعار الذهب",  labelEn: "Gold Prices",   msgAr: "ما هي أسعار الذهب لكل العيارات؟",            msgEn: "Show me all gold karat prices today" },
-  { icon: <DollarSign size={12} />, labelAr: "أسعار العملات", labelEn: "Currencies", msgAr: "ما هي أسعار العملات الأجنبية مقابل الجنيه؟",  msgEn: "What are the currency rates vs EGP?" },
-  { icon: <Newspaper size={12} />, labelAr: "آخر الأخبار",  labelEn: "Today News",   msgAr: "ما هي أبرز الأخبار المالية اليوم؟",           msgEn: "What are today top financial news?" },
+  {
+    icon: <BarChart2 size={12} />,
+    labelAr: "تقرير اليوم",
+    labelEn: "Daily Report",
+    msgAr: "أريد تقرير اليوم",
+    msgEn: "Generate daily report",
+  },
+  {
+    icon: <Award size={12} />,
+    labelAr: "أسعار الذهب",
+    labelEn: "Gold Prices",
+    msgAr: "ما هي أسعار الذهب لكل العيارات؟",
+    msgEn: "Show me all gold karat prices today",
+  },
+  {
+    icon: <DollarSign size={12} />,
+    labelAr: "أسعار العملات",
+    labelEn: "Currencies",
+    msgAr: "ما هي أسعار العملات الأجنبية مقابل الجنيه؟",
+    msgEn: "What are the currency rates vs EGP?",
+  },
+  {
+    icon: <Newspaper size={12} />,
+    labelAr: "آخر الأخبار",
+    labelEn: "Today News",
+    msgAr: "ما هي أبرز الأخبار المالية اليوم؟",
+    msgEn: "What are today top financial news?",
+  },
 ];
 
 export default function ChatPopup() {
-  const { messages, isTyping, addMessage, setTyping, close, clear } = useChatStore();
+  const { messages, isTyping, addMessage, setTyping, close, clear } =
+    useChatStore();
   const lang = useLangStore((s) => s.lang);
   const market = useMarketStore();
   const isRtl = lang === "ar";
@@ -44,49 +79,75 @@ export default function ChatPopup() {
     // Guard against React Strict Mode double-invoke
     if (messages.length === 0 && !greetedRef.current) {
       greetedRef.current = true;
-      addMessage({ role: "assistant", content: `${t(lang, "chat.greeting")}\n${t(lang, "chat.greetingSub")}` });
+      addMessage({
+        role: "assistant",
+        content: `${t(lang, "chat.greeting")}\n${t(lang, "chat.greetingSub")}`,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const sendMessage = useCallback(async (text: string) => {
-    const trimmed = text.trim();
-    if (!trimmed || isTyping) return;
-    addMessage({ role: "user", content: trimmed });
-    setInput("");
-    if (inputRef.current) inputRef.current.style.height = "auto";
-    setTyping(true);
-    try {
-      const { goldData, silverData, currencyData, stocksData, newsData } = market;
-      const res = await fetch("/api/ai-chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: trimmed,
-          lang,
-          marketContext: { gold: goldData, silver: silverData, currency: currencyData, stocks: stocksData, news: newsData?.slice(0, 3).map((n) => n.title) },
-          history: messages.slice(-8).map((m) => ({ role: m.role, content: m.content })),
-        }),
-      });
-      const data = res.ok ? await res.json() : null;
-      addMessage({ role: "assistant", content: data?.message ?? t(lang, "chat.errorMsg") });
-    } catch {
-      addMessage({ role: "assistant", content: t(lang, "chat.errorMsg") });
-    } finally {
-      setTyping(false);
-    }
-  }, [addMessage, isTyping, lang, market, messages, setTyping]);
+  const sendMessage = useCallback(
+    async (text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed || isTyping) return;
+      addMessage({ role: "user", content: trimmed });
+      setInput("");
+      if (inputRef.current) inputRef.current.style.height = "auto";
+      setTyping(true);
+      try {
+        const { goldData, silverData, currencyData, stocksData, newsData } =
+          market;
+        const res = await fetch("/api/ai-chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: trimmed,
+            lang,
+            marketContext: {
+              gold: goldData,
+              silver: silverData,
+              currency: currencyData,
+              stocks: stocksData,
+              news: newsData?.slice(0, 3).map((n) => n.title),
+            },
+            history: messages
+              .slice(-8)
+              .map((m) => ({ role: m.role, content: m.content })),
+          }),
+        });
+        const data = res.ok ? await res.json() : null;
+        addMessage({
+          role: "assistant",
+          content: data?.message ?? t(lang, "chat.errorMsg"),
+        });
+      } catch {
+        addMessage({ role: "assistant", content: t(lang, "chat.errorMsg") });
+      } finally {
+        setTyping(false);
+      }
+    },
+    [addMessage, isTyping, lang, market, messages, setTyping],
+  );
 
   const sendDailyReport = useCallback(async () => {
     const msgText = isRtl ? "أريد تقرير اليوم" : "Generate daily report";
     addMessage({ role: "user", content: msgText });
     setTyping(true);
     try {
-      const { goldData, silverData, currencyData, stocksData, newsData } = market;
+      const { goldData, silverData, currencyData, stocksData, newsData } =
+        market;
       const res = await fetch("/api/ai-summary", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gold: goldData, silver: silverData, currency: currencyData, stocks: stocksData, news: newsData, lang }),
+        body: JSON.stringify({
+          gold: goldData,
+          silver: silverData,
+          currency: currencyData,
+          stocks: stocksData,
+          news: newsData,
+          lang,
+        }),
       });
       const data = res.ok ? await res.json() : null;
       const report = isRtl
@@ -130,7 +191,10 @@ export default function ChatPopup() {
         transition={{ type: "spring", stiffness: 400, damping: 32 }}
         dir={isRtl ? "rtl" : "ltr"}
         className={`chat-popup-wrap z-[999] flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] shadow-[0_24px_64px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.03)] ${isRtl ? "chat-popup-rtl" : "chat-popup-ltr"}`}
-        style={{ background: "rgba(10,15,28,0.98)", backdropFilter: "blur(32px)" }}
+        style={{
+          background: "rgba(10,15,28,0.98)",
+          backdropFilter: "blur(32px)",
+        }}
       >
         {/* ── Header ── */}
         <div className="flex h-[58px] shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] px-4">
@@ -153,7 +217,6 @@ export default function ChatPopup() {
                 <span className="text-[10.5px] font-medium text-[#10B981]">
                   {isRtl ? "متصل الآن" : "Online"}
                 </span>
-                <span className="text-[10px] text-[color:var(--text-3)]">· Gemini 2.5</span>
               </div>
             </div>
           </div>
@@ -199,7 +262,10 @@ export default function ChatPopup() {
         </div>
 
         {/* ── Messages ── */}
-        <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4" style={{ scrollbarWidth: "none" }}>
+        <div
+          className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4"
+          style={{ scrollbarWidth: "none" }}
+        >
           {/* Empty state */}
           {messages.length === 0 && (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
@@ -237,13 +303,19 @@ export default function ChatPopup() {
                 </div>
                 <div
                   className="flex items-center gap-1 rounded-[14px] border border-white/[0.06] bg-white/[0.04] px-4 py-3"
-                  style={{ borderRadius: isRtl ? "14px 4px 14px 14px" : "4px 14px 14px 14px" }}
+                  style={{
+                    borderRadius: isRtl
+                      ? "14px 4px 14px 14px"
+                      : "4px 14px 14px 14px",
+                  }}
                 >
                   {[0, 1, 2].map((i) => (
                     <span
                       key={i}
                       className="block h-[5px] w-[5px] rounded-full bg-[color:var(--gold)]"
-                      style={{ animation: `chatDot 1.2s ${i * 0.2}s ease-in-out infinite` }}
+                      style={{
+                        animation: `chatDot 1.2s ${i * 0.2}s ease-in-out infinite`,
+                      }}
                     />
                   ))}
                 </div>
@@ -273,7 +345,8 @@ export default function ChatPopup() {
               dir={isRtl ? "rtl" : "ltr"}
               className="flex-1 resize-none bg-transparent text-[13.5px] leading-[1.55] text-[color:var(--text-1)] outline-none placeholder:text-[color:var(--text-3)]"
               style={{
-                fontFamily: lang === "ar" ? "var(--font-ar)" : "var(--font-display)",
+                fontFamily:
+                  lang === "ar" ? "var(--font-ar)" : "var(--font-display)",
                 maxHeight: 100,
               }}
               onInput={(e) => {
@@ -298,15 +371,22 @@ export default function ChatPopup() {
                 boxShadow: canSend ? "0 2px 12px rgba(212,168,67,0.3)" : "none",
               }}
             >
-              {canSend
-                ? <ArrowUp size={14} strokeWidth={2.5} style={{ transform: isRtl ? "rotate(0deg)" : "rotate(0deg)" }} />
-                : <Send size={13} />
-              }
+              {canSend ? (
+                <ArrowUp
+                  size={14}
+                  strokeWidth={2.5}
+                  style={{ transform: isRtl ? "rotate(0deg)" : "rotate(0deg)" }}
+                />
+              ) : (
+                <Send size={13} />
+              )}
             </motion.button>
           </div>
           {/* Hint */}
           <p className="mt-1.5 px-1 text-center text-[10.5px] text-[color:var(--text-3)]">
-            {isRtl ? "اضغط Enter للإرسال • Shift+Enter لسطر جديد" : "Enter to send • Shift+Enter for new line"}
+            {isRtl
+              ? "اضغط Enter للإرسال • Shift+Enter لسطر جديد"
+              : "Enter to send • Shift+Enter for new line"}
           </p>
         </div>
 

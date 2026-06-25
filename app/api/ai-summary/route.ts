@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
 {"sentiment":"bullish","sentimentAr":"إيجابي","headline":"EgyFinance Daily Report","headlineAr":"تقرير EgyFinance اليومي","summaryAr":"ملخص من جملتين عن حالة السوق المصري اليوم.","summaryEn":"Two sentence summary of the Egyptian market today.","keyPointsAr":["نقطة أولى","نقطة ثانية","نقطة ثالثة"],"keyPointsEn":["First point","Second point","Third point"],"goldAnalysisAr":"تحليل سعر الذهب والمعادن.","currencyAnalysisAr":"تحليل أسعار العملات الأجنبية.","recommendationAr":"توصية عامة للمتابعين."}`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.1-flash-lite",
       contents: [{ role: "user", parts: [{ text: prompt }] }],
     });
 

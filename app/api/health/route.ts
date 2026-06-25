@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
     const { GoogleGenAI } = await import("@google/genai");
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY ?? "" });
     const res = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.1-flash-lite",
       contents: [{ role: "user", parts: [{ text: "Reply with: OK" }] }],
     });
     results.gemini = { ok: true, response: res.text?.trim() };

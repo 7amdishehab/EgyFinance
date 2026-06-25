@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { useLangStore } from "@/store/langStore";
 
 export default function ClientRoot({
@@ -12,6 +12,10 @@ export default function ClientRoot({
   const isRTL = lang === "ar";
   const prevLang = useRef(lang);
   const [fading, setFading] = useState(false);
+
+  useEffect(() => {
+    useLangStore.persist.rehydrate();
+  }, []);
 
   useLayoutEffect(() => {
     const html = document.documentElement;

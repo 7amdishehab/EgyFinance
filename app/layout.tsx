@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -43,8 +44,12 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="EgyFinance" />
         <link rel="apple-touch-icon" href="/assets/logo.png" />
+      </head>
+      <body suppressHydrationWarning>
         {/* Anti-flash: resolve lang BEFORE first paint — saved pref OR device language */}
-        <script
+        <Script
+          id="lang-script"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `(function(){
   try{
@@ -52,15 +57,12 @@ export default function RootLayout({
     var stored=localStorage.getItem(KEY);
     var lang;
     if(stored){
-      // User has a saved preference — honour it
       var parsed=JSON.parse(stored);
       lang=parsed&&parsed.state&&parsed.state.lang?parsed.state.lang:null;
     }
     if(!lang){
-      // First visit — detect from browser/device language
       var nav=navigator.language||navigator.languages&&navigator.languages[0]||'';
       lang=nav.toLowerCase().startsWith('ar')?'ar':'en';
-      // Persist immediately so Zustand reads the correct value on hydration
       localStorage.setItem(KEY,JSON.stringify({state:{lang:lang},version:0}));
     }
     var h=document.documentElement;
@@ -71,8 +73,8 @@ export default function RootLayout({
 })();`,
           }}
         />
-      </head>
-      <body suppressHydrationWarning>{children}</body>
+        {children}
+      </body>
     </html>
   );
 }
