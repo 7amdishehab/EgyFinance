@@ -1,17 +1,25 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Home, Coins, DollarSign, TrendingUp, Newspaper, Globe, X } from "lucide-react";
+import {
+  Home,
+  Coins,
+  DollarSign,
+  TrendingUp,
+  Newspaper,
+  Globe,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import { useLangStore } from "@/store/langStore";
 
 const NAV_LINKS = [
-  { id: "home",     labelAr: "الرئيسية", labelEn: "Home",     Icon: Home },
-  { id: "gold",     labelAr: "الذهب",    labelEn: "Gold",     Icon: Coins },
-  { id: "currency", labelAr: "العملات",  labelEn: "Currency", Icon: DollarSign },
-  { id: "markets",  labelAr: "الأسواق",  labelEn: "Markets",  Icon: TrendingUp },
-  { id: "news",     labelAr: "الأخبار",  labelEn: "News",     Icon: Newspaper },
+  { id: "home", labelAr: "الرئيسية", labelEn: "Home", Icon: Home },
+  { id: "gold", labelAr: "الذهب", labelEn: "Gold", Icon: Coins },
+  { id: "currency", labelAr: "العملات", labelEn: "Currency", Icon: DollarSign },
+  { id: "markets", labelAr: "الأسواق", labelEn: "Markets", Icon: TrendingUp },
+  { id: "news", labelAr: "الأخبار", labelEn: "News", Icon: Newspaper },
 ];
 
 export default function Navbar() {
@@ -34,8 +42,10 @@ export default function Navbar() {
       const el = document.getElementById(id);
       if (!el) return;
       const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActiveId(id); },
-        { rootMargin: "-30% 0px -60% 0px", threshold: 0 }
+        ([entry]) => {
+          if (entry.isIntersecting) setActiveId(id);
+        },
+        { rootMargin: "-30% 0px -60% 0px", threshold: 0 },
       );
       obs.observe(el);
       observers.push(obs);
@@ -45,7 +55,9 @@ export default function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [menuOpen]);
 
   const scrollTo = (id: string) => {
@@ -58,25 +70,17 @@ export default function Navbar() {
     return (
       <button
         onClick={() => scrollTo(link.id)}
-        style={{
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          padding: "6px 12px",
-          fontSize: 13,
-          fontWeight: active ? 600 : 400,
-          color: active ? "var(--gold)" : "var(--text-2)",
-          fontFamily: isAr ? "var(--font-ar)" : "var(--font-display)",
-          position: "relative",
-          transition: "color 0.2s",
-          whiteSpace: "nowrap",
-        }}
+        className={`relative cursor-pointer whitespace-nowrap border-none bg-transparent px-3 py-1.5 text-[13px] transition-colors duration-200 ${
+          active
+            ? "font-semibold text-[color:var(--gold)]"
+            : "font-normal text-[color:var(--text-2)] hover:text-[color:var(--text-1)]"
+        } ${isAr ? "font-ar" : "font-display"}`}
       >
         {isAr ? link.labelAr : link.labelEn}
         {active && (
           <motion.div
             layoutId="activeNavLine"
-            style={{ position: "absolute", bottom: -2, left: 8, right: 8, height: 2, background: "var(--gold)", borderRadius: 2 }}
+            className="absolute -bottom-0.5 left-2 right-2 h-0.5 rounded-sm bg-[color:var(--gold)]"
             transition={{ type: "spring", stiffness: 380, damping: 30 }}
           />
         )}
@@ -87,88 +91,98 @@ export default function Navbar() {
   return (
     <>
       <nav
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 100,
-          height: 68,
-          background: scrolled ? "rgba(11,17,32,0.97)" : "rgba(11,17,32,0.65)",
-          backdropFilter: "blur(24px)",
-          borderBottom: `1px solid ${scrolled ? "rgba(212,168,67,0.18)" : "rgba(255,255,255,0.05)"}`,
-          transition: "background 0.3s, border-color 0.3s",
-          display: "flex",
-          alignItems: "center",
-          padding: "0 24px",
-          direction: isAr ? "rtl" : "ltr",
-        }}
+        dir={isAr ? "rtl" : "ltr"}
+        className={`fixed left-0 right-0 top-0 z-[100] flex h-[68px] items-center px-6 transition-all duration-300 ${
+          scrolled
+            ? "border-b border-[rgba(212,168,67,0.18)] bg-[rgba(11,17,32,0.97)] backdrop-blur-2xl"
+            : "border-b border-white/5 bg-[rgba(11,17,32,0.65)] backdrop-blur-2xl"
+        }`}
       >
-        {/* Logo */}
-        <div onClick={() => scrollTo("home")} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", flexShrink: 0 }}>
-          <Image src="/assets/logo.png" alt="EgyFinance" width={38} height={38} loading="eager" priority style={{ objectFit: "contain", borderRadius: 8 }} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
-          <span style={{ fontSize: "1.1rem", fontWeight: 800, fontFamily: "'Outfit',sans-serif", background: "linear-gradient(135deg,#F0C865,#D4A843)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", letterSpacing: "-0.02em" }}>
-            EgyFinance
-          </span>
+        <div
+          onClick={() => scrollTo("home")}
+          className="flex shrink-0 cursor-pointer items-center"
+        >
+          <Image
+            src="/assets/logo.png"
+            alt="EgyFinance"
+            width={44}
+            height={44}
+            loading="eager"
+            priority
+            className="rounded-xl object-contain"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = "none";
+            }}
+          />
         </div>
 
         {/* Desktop links */}
-        <div style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 4, display: "none" }} className="nav-desktop">
-          {NAV_LINKS.map((link) => <NavLink key={link.id} link={link} />)}
+        <div className="hidden flex-1 items-center justify-center gap-1 md:flex">
+          {NAV_LINKS.map((link) => (
+            <NavLink key={link.id} link={link} />
+          ))}
         </div>
 
         {/* Right actions */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginInlineStart: "auto" }}>
+        <div className="ms-auto flex items-center gap-2.5">
           {/* Lang toggle */}
           <button
             onClick={() => setLang(isAr ? "en" : "ar")}
-            className="lang-btn"
             aria-label={isAr ? "Switch to English" : "التبديل للعربية"}
-            style={{
-              background: "rgba(212,168,67,0.08)",
-              border: "1px solid rgba(212,168,67,0.25)",
-              borderRadius: "var(--r-xs)",
-              padding: "5px 14px",
-              cursor: "pointer",
-              fontSize: 12,
-              fontWeight: 700,
-              color: "var(--gold)",
-              fontFamily: "'Outfit',sans-serif",
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              letterSpacing: "0.02em",
-            }}
+            className="lang-btn flex cursor-pointer items-center gap-1.5 rounded-[var(--r-xs)] border border-[rgba(212,168,67,0.25)] bg-[rgba(212,168,67,0.08)] px-3.5 py-[5px] font-['Outfit',sans-serif] text-xs font-bold tracking-wide text-[color:var(--gold)] hover:bg-[rgba(212,168,67,0.14)] transition-colors"
           >
             <Globe size={12} />
             {isAr ? "EN" : "عربي"}
           </button>
 
           {/* Live dot */}
-          <div style={{ position: "relative", width: 10, height: 10 }}>
-            <span style={{ position: "absolute", inset: 0, borderRadius: "50%", background: "#10B981", animation: "navPulse 2s infinite", opacity: 0.4 }} />
-            <span style={{ display: "block", width: 10, height: 10, borderRadius: "50%", background: "#10B981" }} />
+          <div className="relative h-2.5 w-2.5">
+            <span className="absolute inset-0 rounded-full bg-[#10B981] opacity-40 animate-[navPulse_2s_infinite]" />
+            <span className="block h-2.5 w-2.5 rounded-full bg-[#10B981]" />
           </div>
 
           {/* Hamburger */}
           <button
             onClick={() => setMenuOpen((v) => !v)}
-            style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-1)", padding: 4, display: "flex" }}
-            className="nav-hamburger"
+            className="flex cursor-pointer border-none bg-transparent p-1 text-[color:var(--text-1)] md:hidden"
             aria-label="Menu"
           >
-            {menuOpen ? <X size={22} /> : (
+            {menuOpen ? (
+              <X size={22} />
+            ) : (
               <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-                <rect x="2" y="6" width="18" height="2" rx="1" fill="currentColor" />
-                <rect x="2" y="11" width="13" height="2" rx="1" fill="currentColor" opacity="0.6" />
-                <rect x="2" y="16" width="18" height="2" rx="1" fill="currentColor" />
+                <rect
+                  x="2"
+                  y="6"
+                  width="18"
+                  height="2"
+                  rx="1"
+                  fill="currentColor"
+                />
+                <rect
+                  x="2"
+                  y="11"
+                  width="13"
+                  height="2"
+                  rx="1"
+                  fill="currentColor"
+                  opacity="0.6"
+                />
+                <rect
+                  x="2"
+                  y="16"
+                  width="18"
+                  height="2"
+                  rx="1"
+                  fill="currentColor"
+                />
               </svg>
             )}
           </button>
         </div>
       </nav>
 
-      {/* ── Mobile Bottom Sheet Menu ────────────────────────────────── */}
+      {/* ── Mobile Bottom Sheet Menu ── */}
       <AnimatePresence>
         {menuOpen && (
           <>
@@ -180,13 +194,7 @@ export default function Navbar() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMenuOpen(false)}
-              style={{
-                position: "fixed",
-                inset: 0,
-                zIndex: 97,
-                background: "rgba(0,0,0,0.6)",
-                backdropFilter: "blur(4px)",
-              }}
+              className="fixed inset-0 z-[97] bg-black/60 backdrop-blur-sm"
             />
 
             {/* Bottom Sheet */}
@@ -197,39 +205,37 @@ export default function Navbar() {
               exit={{ y: "100%", opacity: 0 }}
               transition={{ type: "spring", stiffness: 380, damping: 35 }}
               dir={isAr ? "rtl" : "ltr"}
-              style={{
-                position: "fixed",
-                bottom: 0,
-                left: 0,
-                right: 0,
-                zIndex: 98,
-                background: "linear-gradient(180deg, rgba(17,24,39,0.98) 0%, rgba(11,17,32,1) 100%)",
-                borderTop: "1px solid rgba(212,168,67,0.2)",
-                borderRadius: "24px 24px 0 0",
-                padding: "0 0 calc(env(safe-area-inset-bottom, 0px) + 24px)",
-                boxShadow: "0 -20px 60px rgba(0,0,0,0.5)",
-              }}
+              className="fixed bottom-0 left-0 right-0 z-[98] rounded-t-3xl border-t border-[rgba(212,168,67,0.2)] bg-gradient-to-b from-[rgba(17,24,39,0.98)] to-[rgba(11,17,32,1)] pb-[calc(env(safe-area-inset-bottom,0px)+24px)] shadow-[0_-20px_60px_rgba(0,0,0,0.5)]"
             >
               {/* Handle bar */}
-              <div style={{ display: "flex", justifyContent: "center", padding: "12px 0 4px" }}>
-                <div style={{ width: 40, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.15)" }} />
+              <div className="flex justify-center pb-1 pt-3">
+                <div className="h-1 w-10 rounded-sm bg-white/15" />
               </div>
 
               {/* Header */}
-              <div style={{ padding: "8px 24px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <Image src="/assets/logo.png" alt="EgyFinance" width={28} height={28} style={{ objectFit: "contain", borderRadius: 6 }} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
-                  <span style={{ fontWeight: 700, fontSize: 15, fontFamily: "'Outfit',sans-serif", background: "linear-gradient(135deg,#F0C865,#D4A843)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                    EgyFinance
-                  </span>
+              <div className="flex items-center justify-between border-b border-white/[0.06] px-6 pb-4 pt-2">
+                <div className="flex items-center">
+                  <Image
+                    src="/assets/logo.png"
+                    alt="EgyFinance"
+                    width={32}
+                    height={32}
+                    className="rounded-lg object-contain"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = "none";
+                    }}
+                  />
                 </div>
-                <button onClick={() => setMenuOpen(false)} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "50%", width: 32, height: 32, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-2)" }}>
+                <button
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.06] text-[color:var(--text-2)] hover:bg-white/10 transition-colors"
+                >
                   <X size={16} />
                 </button>
               </div>
 
               {/* Nav Links */}
-              <div style={{ padding: "12px 16px" }}>
+              <div className="px-4 py-3">
                 {NAV_LINKS.map((link, i) => {
                   const active = activeId === link.id;
                   return (
@@ -237,45 +243,35 @@ export default function Navbar() {
                       key={link.id}
                       initial={{ opacity: 0, x: isAr ? 20 : -20 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.05, type: "spring", stiffness: 400, damping: 30 }}
-                      onClick={() => scrollTo(link.id)}
-                      style={{
-                        width: "100%",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 14,
-                        padding: "14px 16px",
-                        background: active ? "rgba(212,168,67,0.08)" : "transparent",
-                        border: active ? "1px solid rgba(212,168,67,0.2)" : "1px solid transparent",
-                        borderRadius: 14,
-                        cursor: "pointer",
-                        marginBottom: 4,
-                        transition: "all 0.18s ease",
-                        color: active ? "var(--gold)" : "var(--text-2)",
-                        fontFamily: isAr ? "var(--font-ar)" : "var(--font-display)",
-                        fontSize: 15,
-                        fontWeight: active ? 700 : 500,
-                        textAlign: isAr ? "right" : "left",
+                      transition={{
+                        delay: i * 0.05,
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 30,
                       }}
+                      onClick={() => scrollTo(link.id)}
+                      className={`mb-1 flex w-full cursor-pointer items-center gap-3.5 rounded-[14px] border px-4 py-3.5 text-[15px] transition-all duration-150 ${
+                        isAr ? "text-right font-ar" : "text-left font-display"
+                      } ${
+                        active
+                          ? "border-[rgba(212,168,67,0.2)] bg-[rgba(212,168,67,0.08)] font-bold text-[color:var(--gold)]"
+                          : "border-transparent bg-transparent font-medium text-[color:var(--text-2)] hover:border-white/[0.06] hover:bg-white/[0.03]"
+                      }`}
                     >
-                      <div style={{
-                        width: 38,
-                        height: 38,
-                        borderRadius: 10,
-                        background: active ? "rgba(212,168,67,0.12)" : "rgba(255,255,255,0.04)",
-                        border: `1px solid ${active ? "rgba(212,168,67,0.3)" : "rgba(255,255,255,0.06)"}`,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                        color: active ? "var(--gold)" : "var(--text-3)",
-                        transition: "all 0.18s",
-                      }}>
+                      <div
+                        className={`flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] border transition-all duration-150 ${
+                          active
+                            ? "border-[rgba(212,168,67,0.3)] bg-[rgba(212,168,67,0.12)] text-[color:var(--gold)]"
+                            : "border-white/[0.06] bg-white/[0.04] text-[color:var(--text-3)]"
+                        }`}
+                      >
                         <link.Icon size={16} />
                       </div>
-                      <span style={{ flex: 1 }}>{isAr ? link.labelAr : link.labelEn}</span>
+                      <span className="flex-1">
+                        {isAr ? link.labelAr : link.labelEn}
+                      </span>
                       {active && (
-                        <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--gold)", flexShrink: 0 }} />
+                        <div className="h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--gold)]" />
                       )}
                     </motion.button>
                   );
@@ -283,26 +279,15 @@ export default function Navbar() {
               </div>
 
               {/* Lang switch in menu */}
-              <div style={{ padding: "8px 16px 0", borderTop: "1px solid rgba(255,255,255,0.05)", marginTop: 4 }}>
+              <div className="mt-1 border-t border-white/[0.05] px-4 pt-2">
                 <button
-                  onClick={() => { setLang(isAr ? "en" : "ar"); setMenuOpen(false); }}
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 14,
-                    padding: "12px 16px",
-                    background: "rgba(212,168,67,0.05)",
-                    border: "1px solid rgba(212,168,67,0.15)",
-                    borderRadius: 14,
-                    cursor: "pointer",
-                    color: "var(--gold)",
-                    fontFamily: "'Outfit',sans-serif",
-                    fontSize: 14,
-                    fontWeight: 600,
+                  onClick={() => {
+                    setLang(isAr ? "en" : "ar");
+                    setMenuOpen(false);
                   }}
+                  className="flex w-full cursor-pointer items-center gap-3.5 rounded-[14px] border border-[rgba(212,168,67,0.15)] bg-[rgba(212,168,67,0.05)] px-4 py-3 font-['Outfit',sans-serif] text-sm font-semibold text-[color:var(--gold)] hover:bg-[rgba(212,168,67,0.1)] transition-colors"
                 >
-                  <div style={{ width: 38, height: 38, borderRadius: 10, background: "rgba(212,168,67,0.1)", border: "1px solid rgba(212,168,67,0.2)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] border border-[rgba(212,168,67,0.2)] bg-[rgba(212,168,67,0.1)]">
                     <Globe size={16} color="var(--gold)" />
                   </div>
                   <span>{isAr ? "Switch to English" : "التبديل للعربية"}</span>
@@ -314,14 +299,6 @@ export default function Navbar() {
       </AnimatePresence>
 
       <style>{`
-        @media (min-width: 768px) {
-          .nav-desktop { display: flex !important; }
-          .nav-hamburger { display: none !important; }
-        }
-        @media (max-width: 767px) {
-          .nav-desktop { display: none !important; }
-          .nav-hamburger { display: flex !important; }
-        }
         @keyframes navPulse {
           0%,100% { transform:scale(1); opacity:0.4; }
           50%      { transform:scale(2.2); opacity:0; }

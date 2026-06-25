@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { motion } from "framer-motion";
-import { X, Trash2, BarChart2, Award, DollarSign, Newspaper, Send, Sparkles } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, Trash2, BarChart2, Award, DollarSign, Newspaper, Send, ArrowUp, Bot } from "lucide-react";
 import { useChatStore } from "@/store/chatStore";
 import { useLangStore } from "@/store/langStore";
 import { useMarketStore } from "@/store/marketStore";
 import { t } from "@/lib/i18n";
-import { LottieAI } from "@/components/lottie/index";
 import MessageBubble from "./MessageBubble";
 import { GeminiIcon } from "./ChatButton";
 
@@ -20,28 +19,31 @@ interface QuickAction {
 }
 
 const QUICK_ACTIONS: QuickAction[] = [
-  { icon: <BarChart2 size={12} />, labelAr: "تقرير اليوم",   labelEn: "Daily Report", msgAr: "أريد تقرير اليوم",                          msgEn: "Generate daily report" },
-  { icon: <Award size={12} />,     labelAr: "أسعار الذهب",   labelEn: "Gold Prices",  msgAr: "ما هي أسعار الذهب لكل العيارات؟",           msgEn: "Show me all gold karat prices today" },
-  { icon: <DollarSign size={12} />,labelAr: "العملات",        labelEn: "Currencies",   msgAr: "ما هي أسعار العملات الأجنبية مقابل الجنيه؟", msgEn: "What are the currency rates vs EGP?" },
-  { icon: <Newspaper size={12} />, labelAr: "الأخبار",        labelEn: "Today News",   msgAr: "ما هي أبرز الأخبار المالية اليوم؟",          msgEn: "What are today top financial news?" },
+  { icon: <BarChart2 size={12} />, labelAr: "تقرير اليوم",  labelEn: "Daily Report",  msgAr: "أريد تقرير اليوم",                           msgEn: "Generate daily report" },
+  { icon: <Award size={12} />,     labelAr: "أسعار الذهب",  labelEn: "Gold Prices",   msgAr: "ما هي أسعار الذهب لكل العيارات؟",            msgEn: "Show me all gold karat prices today" },
+  { icon: <DollarSign size={12} />, labelAr: "أسعار العملات", labelEn: "Currencies", msgAr: "ما هي أسعار العملات الأجنبية مقابل الجنيه؟",  msgEn: "What are the currency rates vs EGP?" },
+  { icon: <Newspaper size={12} />, labelAr: "آخر الأخبار",  labelEn: "Today News",   msgAr: "ما هي أبرز الأخبار المالية اليوم؟",           msgEn: "What are today top financial news?" },
 ];
 
 export default function ChatPopup() {
   const { messages, isTyping, addMessage, setTyping, close, clear } = useChatStore();
-  const lang   = useLangStore((s) => s.lang);
+  const lang = useLangStore((s) => s.lang);
   const market = useMarketStore();
-  const isRtl  = lang === "ar";
+  const isRtl = lang === "ar";
 
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
-  const inputRef  = useRef<HTMLTextAreaElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const greetedRef = useRef(false);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
 
   useEffect(() => {
-    if (messages.length === 0) {
+    // Guard against React Strict Mode double-invoke
+    if (messages.length === 0 && !greetedRef.current) {
+      greetedRef.current = true;
       addMessage({ role: "assistant", content: `${t(lang, "chat.greeting")}\n${t(lang, "chat.greetingSub")}` });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -61,6 +63,7 @@ export default function ChatPopup() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: trimmed,
+          lang,
           marketContext: { gold: goldData, silver: silverData, currency: currencyData, stocks: stocksData, news: newsData?.slice(0, 3).map((n) => n.title) },
           history: messages.slice(-8).map((m) => ({ role: m.role, content: m.content })),
         }),
@@ -86,7 +89,9 @@ export default function ChatPopup() {
         body: JSON.stringify({ gold: goldData, silver: silverData, currency: currencyData, stocks: stocksData, news: newsData, lang }),
       });
       const data = res.ok ? await res.json() : null;
-      const report = isRtl ? (data?.summaryAr ?? data?.message ?? t(lang, "chat.errorMsg")) : (data?.summaryEn ?? data?.message ?? t(lang, "chat.errorMsg"));
+      const report = isRtl
+        ? (data?.summaryAr ?? data?.message ?? t(lang, "chat.errorMsg"))
+        : (data?.summaryEn ?? data?.message ?? t(lang, "chat.errorMsg"));
       addMessage({ role: "assistant", content: report, type: "report" });
     } catch {
       addMessage({ role: "assistant", content: t(lang, "chat.errorMsg") });
@@ -101,176 +106,241 @@ export default function ChatPopup() {
     else sendMessage(isRtl ? action.msgAr : action.msgEn);
   }
 
+  const canSend = input.trim().length > 0 && !isTyping;
+
   return (
     <>
-      {/* Backdrop — only on mobile */}
+      {/* Mobile backdrop */}
       <motion.div
         key="chat-backdrop"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
         onClick={close}
         className="chat-backdrop"
       />
 
-      {/* Popup container — desktop: anchored bottom corner; mobile: centered */}
+      {/* ── Chat Window ── */}
       <motion.div
         key="chat-popup"
-        initial={{ opacity: 0, scale: 0.9, y: 16 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.9, y: 16 }}
-        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+        initial={{ opacity: 0, y: 16, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 16, scale: 0.97 }}
+        transition={{ type: "spring", stiffness: 400, damping: 32 }}
         dir={isRtl ? "rtl" : "ltr"}
-        className={`chat-popup-wrap ${isRtl ? "chat-popup-rtl" : "chat-popup-ltr"}`}
-        style={{
-          zIndex: 999,
-          display: "flex",
-          flexDirection: "column",
-          background: "linear-gradient(160deg, rgba(14,20,38,0.99) 0%, rgba(11,17,32,0.99) 100%)",
-          border: "1px solid rgba(212,168,67,0.18)",
-          borderRadius: 20,
-          boxShadow: "0 24px 70px rgba(0,0,0,0.65), 0 0 0 1px rgba(212,168,67,0.05)",
-          overflow: "hidden",
-          backdropFilter: "blur(24px)",
-        }}
+        className={`chat-popup-wrap z-[999] flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] shadow-[0_24px_64px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.03)] ${isRtl ? "chat-popup-rtl" : "chat-popup-ltr"}`}
+        style={{ background: "rgba(10,15,28,0.98)", backdropFilter: "blur(32px)" }}
       >
         {/* ── Header ── */}
-        <div style={{
-          padding: "0 14px",
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
-          background: "linear-gradient(90deg, rgba(212,168,67,0.07) 0%, transparent 70%)",
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          flexShrink: 0, height: 60, gap: 8,
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{
-              width: 38, height: 38, borderRadius: 11,
-              background: "linear-gradient(135deg, rgba(212,168,67,0.18), rgba(212,168,67,0.06))",
-              border: "1px solid rgba(212,168,67,0.28)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}>
-              <GeminiIcon size={20} id="popup-header" />
+        <div className="flex h-[58px] shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] px-4">
+          {/* Left: avatar + name */}
+          <div className="flex items-center gap-3">
+            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[rgba(212,168,67,0.25)] bg-gradient-to-br from-[rgba(212,168,67,0.15)] to-[rgba(139,92,246,0.1)]">
+              <GeminiIcon size={20} id="popup-hdr" />
+              {/* Online dot */}
+              <span
+                className="absolute -bottom-0.5 block h-2.5 w-2.5 rounded-full border-2 border-[rgba(10,15,28,1)] bg-[#10B981]"
+                style={{ [isRtl ? "left" : "right"]: -1 }}
+              />
             </div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 14, color: "var(--text-1)", lineHeight: 1.2 }}>EgyFinance AI</div>
-              <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 2 }}>
-                <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#10B981", display: "inline-block" }} />
-                <span style={{ fontSize: 10, color: "var(--text-3)", fontFamily: "'Outfit',sans-serif", letterSpacing: "0.02em" }}>
-                  Gemini 2.5
+              <div className="text-[13.5px] font-bold leading-none text-[color:var(--text-1)]">
+                EgyFinance AI
+              </div>
+              <div className="mt-1 flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                <span className="text-[10.5px] font-medium text-[#10B981]">
+                  {isRtl ? "متصل الآن" : "Online"}
                 </span>
+                <span className="text-[10px] text-[color:var(--text-3)]">· Gemini 2.5</span>
               </div>
             </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <button id="chat-clear-button" onClick={() => clear()} title={isRtl ? "مسح" : "Clear"}
-              style={{ background: "none", border: "none", color: "var(--text-3)", cursor: "pointer", padding: 7, borderRadius: 8, display: "flex", transition: "all 0.15s" }}
-              onMouseEnter={(e) => { const b = e.currentTarget as HTMLElement; b.style.color = "var(--red)"; b.style.background = "rgba(239,68,68,0.08)"; }}
-              onMouseLeave={(e) => { const b = e.currentTarget as HTMLElement; b.style.color = "var(--text-3)"; b.style.background = "none"; }}
-            ><Trash2 size={14} /></button>
-            <button id="chat-close-button" onClick={close} title={isRtl ? "إغلاق" : "Close"}
-              style={{ background: "none", border: "none", color: "var(--text-3)", cursor: "pointer", padding: 7, borderRadius: 8, display: "flex", transition: "all 0.15s" }}
-              onMouseEnter={(e) => { const b = e.currentTarget as HTMLElement; b.style.color = "var(--text-1)"; b.style.background = "rgba(255,255,255,0.07)"; }}
-              onMouseLeave={(e) => { const b = e.currentTarget as HTMLElement; b.style.color = "var(--text-3)"; b.style.background = "none"; }}
-            ><X size={16} /></button>
+
+          {/* Right: actions */}
+          <div className="flex items-center gap-1">
+            <button
+              id="chat-clear-button"
+              onClick={() => clear()}
+              title={isRtl ? "مسح المحادثة" : "Clear"}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[color:var(--text-3)] transition-all hover:bg-[rgba(239,68,68,0.1)] hover:text-[color:var(--red)]"
+            >
+              <Trash2 size={14} />
+            </button>
+            <button
+              id="chat-close-button"
+              onClick={close}
+              title={isRtl ? "إغلاق" : "Close"}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[color:var(--text-3)] transition-all hover:bg-white/[0.07] hover:text-[color:var(--text-1)]"
+            >
+              <X size={15} />
+            </button>
           </div>
         </div>
 
-        {/* ── Quick Actions ── */}
-        <div style={{ height: 46, padding: "0 10px", borderBottom: "1px solid rgba(255,255,255,0.04)", display: "flex", alignItems: "center", gap: 6, overflowX: "auto", flexShrink: 0, scrollbarWidth: "none" }}>
+        {/* ── Quick chips ── */}
+        <div
+          className="flex shrink-0 items-center gap-2 overflow-x-auto px-4 py-2.5 border-b border-white/[0.04]"
+          style={{ scrollbarWidth: "none" }}
+        >
           {QUICK_ACTIONS.map((action, i) => (
-            <button key={i} onClick={() => handleQuickAction(action)} disabled={isTyping}
-              style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 11px", borderRadius: 99, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "var(--text-2)", fontSize: 11, cursor: isTyping ? "default" : "pointer", fontFamily: lang === "ar" ? "var(--font-ar)" : "var(--font-display)", whiteSpace: "nowrap", flexShrink: 0, transition: "all 0.15s", opacity: isTyping ? 0.5 : 1 }}
-              onMouseEnter={(e) => { if (isTyping) return; const b = e.currentTarget as HTMLElement; b.style.borderColor = "rgba(212,168,67,0.4)"; b.style.color = "var(--gold)"; b.style.background = "rgba(212,168,67,0.08)"; }}
-              onMouseLeave={(e) => { const b = e.currentTarget as HTMLElement; b.style.borderColor = "rgba(255,255,255,0.08)"; b.style.color = "var(--text-2)"; b.style.background = "rgba(255,255,255,0.04)"; }}
+            <button
+              key={i}
+              onClick={() => handleQuickAction(action)}
+              disabled={isTyping}
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.05] px-3 py-1.5 text-[11.5px] font-medium text-[color:var(--text-2)] transition-all hover:border-[rgba(212,168,67,0.25)] hover:bg-[rgba(212,168,67,0.07)] hover:text-[color:var(--gold)] ${isTyping ? "opacity-40 cursor-default pointer-events-none" : ""} ${isRtl ? "font-ar" : ""}`}
+              style={{ whiteSpace: "nowrap" }}
             >
-              {action.icon}
+              <span className="opacity-70">{action.icon}</span>
               {isRtl ? action.labelAr : action.labelEn}
             </button>
           ))}
         </div>
 
         {/* ── Messages ── */}
-        <div style={{ flex: 1, overflowY: "auto", padding: "12px", display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4" style={{ scrollbarWidth: "none" }}>
+          {/* Empty state */}
           {messages.length === 0 && (
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, color: "var(--text-3)", textAlign: "center", padding: "32px 20px" }}>
-              <LottieAI size={72} />
-              <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-2)" }}>{t(lang, "chat.greeting")}</div>
-              <div style={{ fontSize: 12 }}>{t(lang, "chat.greetingSub")}</div>
-            </div>
-          )}
-          {messages.map((msg) => <MessageBubble key={msg.id} message={msg} lang={lang} />)}
-          {isTyping && (
-            <div style={{ alignSelf: isRtl ? "flex-end" : "flex-start" }}>
-              <div style={{ padding: "9px 13px", background: "var(--bg-card)", borderRadius: isRtl ? "4px 16px 16px 16px" : "16px 4px 16px 16px", border: "1px solid var(--border-1)", display: "inline-flex", gap: 5, alignItems: "center" }}>
-                {[0,1,2].map(i => <span key={i} style={{ width: 5, height: 5, borderRadius: "50%", background: "var(--gold)", display: "inline-block", animation: `chat-dot 1.2s ${i*0.2}s ease-in-out infinite` }} />)}
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[rgba(212,168,67,0.2)] bg-gradient-to-br from-[rgba(212,168,67,0.1)] to-[rgba(139,92,246,0.07)]">
+                <GeminiIcon size={32} id="empty" />
+              </div>
+              <div>
+                <div className="text-[15px] font-semibold text-[color:var(--text-1)]">
+                  {t(lang, "chat.greeting")}
+                </div>
+                <div className="mt-1 text-[13px] leading-relaxed text-[color:var(--text-3)]">
+                  {t(lang, "chat.greetingSub")}
+                </div>
               </div>
             </div>
           )}
+
+          {/* Messages list */}
+          {messages.map((msg) => (
+            <MessageBubble key={msg.id} message={msg} lang={lang} />
+          ))}
+
+          {/* Typing indicator */}
+          <AnimatePresence>
+            {isTyping && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.18 }}
+                className={`flex items-end gap-2 ${isRtl ? "self-end flex-row-reverse" : "self-start"}`}
+              >
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[rgba(212,168,67,0.15)] bg-gradient-to-br from-[rgba(212,168,67,0.1)] to-transparent">
+                  <Bot size={12} className="text-[color:var(--gold)]" />
+                </div>
+                <div
+                  className="flex items-center gap-1 rounded-[14px] border border-white/[0.06] bg-white/[0.04] px-4 py-3"
+                  style={{ borderRadius: isRtl ? "14px 4px 14px 14px" : "4px 14px 14px 14px" }}
+                >
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className="block h-[5px] w-[5px] rounded-full bg-[color:var(--gold)]"
+                      style={{ animation: `chatDot 1.2s ${i * 0.2}s ease-in-out infinite` }}
+                    />
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <div ref={bottomRef} />
         </div>
 
-        {/* ── Input ── */}
-        <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)", padding: "10px 12px", display: "flex", gap: 8, alignItems: "flex-end", background: "rgba(0,0,0,0.12)", flexShrink: 0 }}>
-          <textarea ref={inputRef} id="chat-input" value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(input); } }}
-            placeholder={t(lang, "chat.placeholder")} rows={1} dir={isRtl ? "rtl" : "ltr"}
-            style={{ flex: 1, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.09)", borderRadius: 12, padding: "9px 13px", color: "var(--text-1)", fontSize: 13.5, resize: "none", outline: "none", fontFamily: lang === "ar" ? "var(--font-ar)" : "var(--font-display)", lineHeight: 1.5, maxHeight: 100, transition: "border-color 0.15s" }}
-            onFocus={(e) => { e.currentTarget.style.borderColor = "rgba(212,168,67,0.4)"; }}
-            onBlur={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.09)"; }}
-            onInput={(e) => { const el = e.currentTarget; el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 100) + "px"; }}
-          />
-          <motion.button id="chat-send-button" onClick={() => sendMessage(input)} disabled={!input.trim() || isTyping}
-            whileHover={input.trim() && !isTyping ? { scale: 1.1 } : {}}
-            whileTap={input.trim() && !isTyping ? { scale: 0.9 } : {}}
-            style={{ width: 40, height: 40, borderRadius: "50%", background: !input.trim() || isTyping ? "rgba(255,255,255,0.05)" : "linear-gradient(135deg,#D4A843,#F0C865)", border: "none", cursor: !input.trim() || isTyping ? "default" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: !input.trim() || isTyping ? "var(--text-3)" : "#0B1120", transition: "background 0.15s", boxShadow: input.trim() && !isTyping ? "0 4px 14px rgba(212,168,67,0.3)" : "none" }}
-          >
-            {input.trim() && !isTyping
-              ? <Send size={15} style={{ transform: isRtl ? "scaleX(-1)" : "none" }} />
-              : <Sparkles size={14} />
-            }
-          </motion.button>
+        {/* ── Input bar ── */}
+        <div className="shrink-0 border-t border-white/[0.06] p-3">
+          <div className="flex items-end gap-2 rounded-[14px] border border-white/[0.09] bg-white/[0.04] px-3 py-2 focus-within:border-[rgba(212,168,67,0.35)] transition-colors duration-200">
+            <textarea
+              ref={inputRef}
+              id="chat-input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  sendMessage(input);
+                }
+              }}
+              placeholder={t(lang, "chat.placeholder")}
+              rows={1}
+              dir={isRtl ? "rtl" : "ltr"}
+              className="flex-1 resize-none bg-transparent text-[13.5px] leading-[1.55] text-[color:var(--text-1)] outline-none placeholder:text-[color:var(--text-3)]"
+              style={{
+                fontFamily: lang === "ar" ? "var(--font-ar)" : "var(--font-display)",
+                maxHeight: 100,
+              }}
+              onInput={(e) => {
+                const el = e.currentTarget;
+                el.style.height = "auto";
+                el.style.height = Math.min(el.scrollHeight, 100) + "px";
+              }}
+            />
+            <motion.button
+              id="chat-send-button"
+              onClick={() => sendMessage(input)}
+              disabled={!canSend}
+              whileHover={canSend ? { scale: 1.08 } : {}}
+              whileTap={canSend ? { scale: 0.9 } : {}}
+              className="mb-0.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] transition-all duration-200"
+              style={{
+                background: canSend
+                  ? "linear-gradient(135deg, #D4A843 0%, #F0C865 100%)"
+                  : "rgba(255,255,255,0.06)",
+                color: canSend ? "#0B1120" : "var(--text-3)",
+                cursor: canSend ? "pointer" : "default",
+                boxShadow: canSend ? "0 2px 12px rgba(212,168,67,0.3)" : "none",
+              }}
+            >
+              {canSend
+                ? <ArrowUp size={14} strokeWidth={2.5} style={{ transform: isRtl ? "rotate(0deg)" : "rotate(0deg)" }} />
+                : <Send size={13} />
+              }
+            </motion.button>
+          </div>
+          {/* Hint */}
+          <p className="mt-1.5 px-1 text-center text-[10.5px] text-[color:var(--text-3)]">
+            {isRtl ? "اضغط Enter للإرسال • Shift+Enter لسطر جديد" : "Enter to send • Shift+Enter for new line"}
+          </p>
         </div>
 
         <style>{`
-          @keyframes chat-dot { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+          @keyframes chatDot {
+            0%, 80%, 100% { transform: scale(0.55); opacity: 0.4; }
+            40%            { transform: scale(1);    opacity: 1; }
+          }
           ::-webkit-scrollbar { width: 0; }
         `}</style>
       </motion.div>
 
-      {/* Responsive popup & backdrop styles */}
+      {/* Responsive layout */}
       <style>{`
-        /* BACKDROP — only on mobile */
         .chat-backdrop {
           display: none;
           position: fixed;
           inset: 0;
           z-index: 998;
           background: rgba(0,0,0,0.55);
-          backdrop-filter: blur(5px);
+          backdrop-filter: blur(4px);
         }
-        @media (max-width: 767px) {
-          .chat-backdrop { display: block; }
-        }
+        @media (max-width: 767px) { .chat-backdrop { display: block; } }
 
-        /* DESKTOP — anchored near the FAB button */
         .chat-popup-wrap {
           position: fixed;
           width: 420px;
-          max-width: calc(100vw - 40px);
+          max-width: calc(100vw - 32px);
           height: 580px;
-          max-height: calc(100svh - 130px);
+          max-height: calc(100svh - 120px);
         }
-        .chat-popup-ltr {
-          bottom: 100px;
-          right: 24px;
-        }
-        .chat-popup-rtl {
-          bottom: 100px;
-          left: 24px;
-        }
+        .chat-popup-ltr { bottom: 100px; right: 20px; }
+        .chat-popup-rtl { bottom: 100px; left: 20px; }
 
-        /* MOBILE — centered, taller */
         @media (max-width: 767px) {
           .chat-popup-wrap {
             position: fixed !important;
@@ -279,10 +349,10 @@ export default function ChatPopup() {
             right: auto !important;
             bottom: auto !important;
             transform: translate(-50%, -50%) !important;
-            width: calc(100vw - 24px) !important;
-            height: calc(100svh - 80px) !important;
-            max-height: calc(100svh - 80px) !important;
-            border-radius: 20px !important;
+            width: calc(100vw - 16px) !important;
+            height: calc(100svh - 48px) !important;
+            max-height: calc(100svh - 48px) !important;
+            border-radius: 18px !important;
           }
         }
       `}</style>

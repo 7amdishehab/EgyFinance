@@ -15,54 +15,37 @@ import { spyMockData, qqMockData, diaMockData } from "@/lib/mockData";
 import { fadeUp, stagger } from "@/lib/animations";
 import type { PricePoint } from "@/lib/mockData";
 
-/* NYSE hours in Cairo time (EET = UTC+2, EDT trading = 15:30–22:00 Cairo) */
+/* NYSE hours in Cairo time */
 function getMarketStatus() {
   const now = new Date();
   const cairoHour = (now.getUTCHours() + 2) % 24;
   const cairoMin = now.getUTCMinutes();
   const cairoTime = cairoHour + cairoMin / 60;
-  const dow = now.getUTCDay(); // 0=Sun, 6=Sat
+  const dow = now.getUTCDay();
   const isWeekday = dow >= 1 && dow <= 5;
   return isWeekday && cairoTime >= 15.5 && cairoTime < 22;
 }
 
 interface IndexMeta {
-  cap: string;
-  capAr: string;
-  color: string;
-  rgbaBase: string;
-  data: PricePoint[];
-  descEn: string;
-  descAr: string;
+  cap: string; capAr: string; color: string;
+  rgbaBase: string; data: PricePoint[]; descEn: string; descAr: string;
 }
 
 const INDEX_META: Record<string, IndexMeta> = {
   SPY: {
-    cap: "S&P 500 ETF",
-    capAr: "صندوق S&P 500",
-    color: "var(--blue)",
-    rgbaBase: "rgba(59,130,246",
-    data: spyMockData,
-    descEn: "500 largest US companies",
-    descAr: "أكبر 500 شركة أمريكية",
+    cap: "S&P 500 ETF", capAr: "صندوق S&P 500",
+    color: "var(--blue)", rgbaBase: "rgba(59,130,246",
+    data: spyMockData, descEn: "500 largest US companies", descAr: "أكبر 500 شركة أمريكية",
   },
   QQQ: {
-    cap: "Nasdaq 100",
-    capAr: "ناسداك 100",
-    color: "var(--purple)",
-    rgbaBase: "rgba(139,92,246",
-    data: qqMockData,
-    descEn: "Top tech & growth companies",
-    descAr: "شركات التكنولوجيا والنمو",
+    cap: "Nasdaq 100", capAr: "ناسداك 100",
+    color: "var(--purple)", rgbaBase: "rgba(139,92,246",
+    data: qqMockData, descEn: "Top tech & growth companies", descAr: "شركات التكنولوجيا والنمو",
   },
   DIA: {
-    cap: "Dow Jones",
-    capAr: "داو جونز",
-    color: "var(--green)",
-    rgbaBase: "rgba(16,185,129",
-    data: diaMockData,
-    descEn: "30 blue-chip industrial companies",
-    descAr: "30 شركة صناعية كبرى",
+    cap: "Dow Jones", capAr: "داو جونز",
+    color: "var(--green)", rgbaBase: "rgba(16,185,129",
+    data: diaMockData, descEn: "30 blue-chip industrial companies", descAr: "30 شركة صناعية كبرى",
   },
 };
 
@@ -75,12 +58,7 @@ export default function MarketsSection() {
   return (
     <section id="markets" className="section-wrap">
       <div className="container">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={fadeUp}
-        >
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={fadeUp}>
           <SectionHeader
             titleAr="الأسواق العالمية"
             titleEn="Global Markets"
@@ -93,27 +71,16 @@ export default function MarketsSection() {
 
         {/* Market status banner */}
         <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 8,
-            padding: "8px 18px",
-            borderRadius: 100,
-            background: isOpen ? "var(--green-dim)" : "var(--red-dim)",
-            border: `1px solid ${isOpen ? "rgba(16,185,129,0.25)" : "rgba(239,68,68,0.25)"}`,
-            marginBottom: 32,
-            fontSize: 13,
-            fontWeight: 600,
-            color: isOpen ? "var(--green)" : "var(--red)",
-          }}
+          className={`mb-8 inline-flex items-center gap-2 rounded-full border px-[18px] py-2 text-[13px] font-semibold ${
+            isOpen
+              ? "border-[rgba(16,185,129,0.25)] bg-[color:var(--green-dim)] text-[color:var(--green)]"
+              : "border-[rgba(239,68,68,0.25)] bg-[color:var(--red-dim)] text-[color:var(--red)]"
+          }`}
         >
           <span
+            className="inline-block h-2 w-2 rounded-full"
             style={{
-              width: 8,
-              height: 8,
-              borderRadius: "50%",
               background: isOpen ? "var(--green)" : "var(--red)",
-              display: "inline-block",
               boxShadow: `0 0 8px ${isOpen ? "var(--green)" : "var(--red)"}`,
             }}
           />
@@ -122,18 +89,8 @@ export default function MarketsSection() {
 
         {/* Index cards */}
         {isLoading && stocksData.length === 0 ? (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: 20,
-              marginBottom: 40,
-            }}
-            className="markets-grid"
-          >
-            {[0, 1, 2].map((i) => (
-              <SkeletonCard key={i} height={220} />
-            ))}
+          <div className="mb-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => <SkeletonCard key={i} height={220} />)}
           </div>
         ) : (
           <motion.div
@@ -141,13 +98,7 @@ export default function MarketsSection() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.1 }}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: 20,
-              marginBottom: 40,
-            }}
-            className="markets-grid"
+            className="mb-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
           >
             {(["SPY", "QQQ", "DIA"] as const).map((sym) => {
               const stock = stocksData.find((s) => s.symbol === sym) ?? null;
@@ -158,54 +109,27 @@ export default function MarketsSection() {
                 <motion.div
                   key={sym}
                   variants={fadeUp}
-                  className="glass"
+                  className="glass relative overflow-hidden p-6"
                   dir={isRtl ? "rtl" : "ltr"}
                   style={{
-                    padding: "24px",
                     background: `linear-gradient(135deg, ${meta.rgbaBase},0.06), var(--bg-card))`,
                     borderColor: `${meta.rgbaBase},0.25)`,
-                    position: "relative",
-                    overflow: "hidden",
                     textAlign: isRtl ? "right" : "left",
                   }}
                 >
                   {/* Index name + exchange badge */}
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      justifyContent: "space-between",
-                      marginBottom: 14,
-                    }}
-                  >
+                  <div className="mb-3.5 flex items-start justify-between">
                     <div>
-                      <div
-                        style={{
-                          fontWeight: 800,
-                          fontSize: 20,
-                          color: "var(--text-1)",
-                        }}
-                      >
-                        {sym}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: 12,
-                          color: "var(--text-3)",
-                          marginTop: 2,
-                        }}
-                      >
+                      <div className="text-[20px] font-extrabold text-[color:var(--text-1)]">{sym}</div>
+                      <div className="mt-0.5 text-[12px] text-[color:var(--text-3)]">
                         {isRtl ? meta.capAr : meta.cap}
                       </div>
                     </div>
                     <span
+                      className="rounded-full border px-[9px] py-[3px] text-[11px] font-semibold"
                       style={{
-                        padding: "3px 9px",
-                        borderRadius: 99,
                         background: `${meta.rgbaBase},0.15)`,
-                        color: color,
-                        fontSize: 11,
-                        fontWeight: 600,
+                        color,
                         border: `1px solid ${meta.rgbaBase},0.25)`,
                       }}
                     >
@@ -222,35 +146,12 @@ export default function MarketsSection() {
                         decimals={2}
                         style={{ fontSize: 30, fontWeight: 900, color }}
                       />
-                      <div
-                        style={{
-                          fontSize: 11,
-                          color: "var(--text-3)",
-                          marginBottom: 10,
-                        }}
-                      >
-                        USD
-                      </div>
+                      <div className="mb-2.5 text-[11px] text-[color:var(--text-3)]">USD</div>
                       <Badge value={stock.changePercent} />
-
-                      {/* Mini chart */}
-                      <div style={{ marginTop: 16, minWidth: 0, minHeight: 1 }}>
-                        <PriceChart
-                          data={meta.data}
-                          color={color}
-                          height={100}
-                          gradientId={`${sym}Area`}
-                        />
+                      <div className="mt-4 min-h-[1px] min-w-0">
+                        <PriceChart data={meta.data} color={color} height={100} gradientId={`${sym}Area`} />
                       </div>
-
-                      {/* Description */}
-                      <div
-                        style={{
-                          fontSize: 11,
-                          color: "var(--text-3)",
-                          marginTop: 10,
-                        }}
-                      >
+                      <div className="mt-2.5 text-[11px] text-[color:var(--text-3)]">
                         {isRtl ? meta.descAr : meta.descEn}
                       </div>
                     </>
@@ -263,81 +164,34 @@ export default function MarketsSection() {
           </motion.div>
         )}
 
-        {/* Market hours info card (full width) */}
+        {/* Market hours info card */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="glass"
+          className="glass p-[24px_28px]"
           dir={isRtl ? "rtl" : "ltr"}
-          style={{ padding: "24px 28px", textAlign: isRtl ? "right" : "left" }}
+          style={{ textAlign: isRtl ? "right" : "left" }}
         >
-          <div
-            style={{
-              fontSize: 13,
-              color: "var(--text-2)",
-              fontWeight: 600,
-              marginBottom: 16,
-            }}
-          >
+          <div className="mb-4 text-[13px] font-semibold text-[color:var(--text-2)]">
             {t(lang, "markets.hoursTitle")}
           </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-              gap: 16,
-            }}
-          >
+          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
             {[
-              {
-                labelEn: "Market Open (Cairo)",
-                labelAr: "الافتتاح (القاهرة)",
-                val: "15:30",
-                color: "var(--green)",
-              },
-              {
-                labelEn: "Market Close (Cairo)",
-                labelAr: "الإغلاق (القاهرة)",
-                val: "22:00",
-                color: "var(--red)",
-              },
-              {
-                labelEn: "Trading Days",
-                labelAr: "أيام التداول",
-                val: isRtl ? "الإثنين – الجمعة" : "Mon – Fri",
-                color: "var(--blue)",
-              },
-              {
-                labelEn: "Cairo Timezone",
-                labelAr: "توقيت القاهرة",
-                val: "EET (UTC+2)",
-                color: "var(--gold)",
-              },
+              { labelEn: "Market Open (Cairo)", labelAr: "الافتتاح (القاهرة)", val: "15:30", color: "var(--green)" },
+              { labelEn: "Market Close (Cairo)", labelAr: "الإغلاق (القاهرة)", val: "22:00", color: "var(--red)" },
+              { labelEn: "Trading Days", labelAr: "أيام التداول", val: isRtl ? "الإثنين – الجمعة" : "Mon – Fri", color: "var(--blue)" },
+              { labelEn: "Cairo Timezone", labelAr: "توقيت القاهرة", val: "EET (UTC+2)", color: "var(--gold)" },
             ].map((row) => (
               <div
                 key={row.labelEn}
-                style={{
-                  padding: "14px 16px",
-                  background: "var(--bg-card-2)",
-                  borderRadius: "var(--r-sm)",
-                  border: "1px solid var(--border-1)",
-                }}
+                className="rounded-[var(--r-sm)] border border-[color:var(--border-1)] bg-[color:var(--bg-card-2)] p-[14px_16px]"
               >
-                <div
-                  style={{
-                    fontSize: 11,
-                    color: "var(--text-3)",
-                    marginBottom: 6,
-                  }}
-                >
+                <div className="mb-1.5 text-[11px] text-[color:var(--text-3)]">
                   {isRtl ? row.labelAr : row.labelEn}
                 </div>
-                <div
-                  className="num"
-                  style={{ fontSize: 16, fontWeight: 700, color: row.color }}
-                >
+                <div className="num text-[16px] font-bold" style={{ color: row.color }}>
                   {row.val}
                 </div>
               </div>
@@ -345,15 +199,6 @@ export default function MarketsSection() {
           </div>
         </motion.div>
       </div>
-
-      <style>{`
-        @media (max-width: 860px) {
-          .markets-grid { grid-template-columns: 1fr !important; }
-        }
-        @media (min-width: 861px) and (max-width: 1100px) {
-          .markets-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
-      `}</style>
     </section>
   );
 }

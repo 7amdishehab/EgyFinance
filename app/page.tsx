@@ -7,7 +7,6 @@ import ClientRoot from "@/components/ClientRoot";
 import BackgroundPattern from "@/components/ui/BackgroundPattern";
 import DisclaimerBanner from "@/components/ui/DisclaimerBanner";
 import Navbar from "@/components/layout/Navbar";
-import LiveTicker from "@/components/layout/LiveTicker";
 import Footer from "@/components/layout/Footer";
 import HeroSection from "@/components/sections/HeroSection";
 import GoldSection from "@/components/sections/GoldSection";
@@ -24,11 +23,11 @@ export default function Page() {
 
   return (
     <ClientRoot>
-      <div style={{ minHeight: "100vh", background: "var(--bg-base)" }}>
+      <div className="min-h-screen  bg-[color:var(--bg-base)]">
         <BackgroundPattern />
         <Navbar />
-        <LiveTicker />
-        <main style={{ paddingTop: 106, position: "relative", zIndex: 1 }}>
+        {/* <LiveTicker /> */}
+        <main className="relative z-[1] pt-[70px]">
           <DisclaimerBanner />
           <section id="home">
             <HeroSection />

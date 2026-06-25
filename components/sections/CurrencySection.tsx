@@ -15,40 +15,13 @@ import { LottieExchange } from "@/components/lottie/index";
 import { usdMockData } from "@/lib/mockData";
 import { fadeUp, stagger } from "@/lib/animations";
 
-const CURRENCIES = [
-  "EGP",
-  "USD",
-  "EUR",
-  "GBP",
-  "SAR",
-  "AED",
-  "KWD",
-  "TRY",
-  "CNY",
-  "JPY",
-] as const;
-const GRID_CURRENCIES = [
-  "EUR",
-  "GBP",
-  "SAR",
-  "AED",
-  "KWD",
-  "TRY",
-  "CNY",
-  "JPY",
-] as const;
+const CURRENCIES = ["EGP", "USD", "EUR", "GBP", "SAR", "AED", "KWD", "TRY", "CNY", "JPY"] as const;
+const GRID_CURRENCIES = ["EUR", "GBP", "SAR", "AED", "KWD", "TRY", "CNY", "JPY"] as const;
 
 const FLAG: Record<string, string> = {
-  EUR: "🇪🇺",
-  GBP: "🇬🇧",
-  SAR: "🇸🇦",
-  AED: "🇦🇪",
-  KWD: "🇰🇼",
-  TRY: "🇹🇷",
-  CNY: "🇨🇳",
-  JPY: "🇯🇵",
-  USD: "🇺🇸",
-  EGP: "🇪🇬",
+  EUR: "🇪🇺", GBP: "🇬🇧", SAR: "🇸🇦", AED: "🇦🇪",
+  KWD: "🇰🇼", TRY: "🇹🇷", CNY: "🇨🇳", JPY: "🇯🇵",
+  USD: "🇺🇸", EGP: "🇪🇬",
 };
 
 export default function CurrencySection() {
@@ -56,7 +29,6 @@ export default function CurrencySection() {
   const lang = useLangStore((s) => s.lang);
   const isRtl = lang === "ar";
 
-  // Converter state
   const [amount, setAmount] = useState("1000");
   const [fromCurrency, setFromCurrency] = useState<string>("USD");
   const [toCurrency, setToCurrency] = useState<string>("EGP");
@@ -65,13 +37,11 @@ export default function CurrencySection() {
   const changes = currencyData?.changes ?? {};
   const usdRate = egpRates["USD"] ?? 0;
 
-  // Max rate for strength bar normalisation
   const maxRate = useMemo(() => {
     const vals = GRID_CURRENCIES.map((c) => egpRates[c] ?? 0);
     return Math.max(...vals, 1);
   }, [egpRates]);
 
-  // Converter logic (all via EGP pivot)
   function convert(amt: number, from: string, to: string): number {
     if (from === to) return amt;
     const fromEgp = from === "EGP" ? 1 : (egpRates[from] ?? 1);
@@ -80,39 +50,18 @@ export default function CurrencySection() {
   }
 
   const numAmt = parseFloat(amount || "0");
-  const converted = isNaN(numAmt)
-    ? 0
-    : convert(numAmt, fromCurrency, toCurrency);
+  const converted = isNaN(numAmt) ? 0 : convert(numAmt, fromCurrency, toCurrency);
 
-  const selectStyle: React.CSSProperties = {
-    padding: "10px 14px",
-    background: "var(--bg-input)",
-    border: "1px solid var(--border-2)",
-    borderRadius: "var(--r-sm)",
-    color: "var(--text-1)",
-    fontSize: 14,
-    outline: "none",
-    cursor: "pointer",
-    width: "100%",
-    fontFamily: lang === "ar" ? "var(--font-ar)" : "var(--font-display)",
-  };
+  const inputClass = `w-full rounded-[var(--r-sm)] border border-[color:var(--border-2)] bg-[color:var(--bg-input)] px-3.5 py-2.5 text-[14px] text-[color:var(--text-1)] outline-none cursor-pointer ${isRtl ? "font-ar" : "font-display"}`;
 
   return (
     <section
       id="currency"
       className="section-wrap"
-      style={{
-        background:
-          "linear-gradient(180deg, transparent, rgba(59,130,246,0.03), transparent)",
-      }}
+      style={{ background: "linear-gradient(180deg, transparent, rgba(59,130,246,0.03), transparent)" }}
     >
       <div className="container">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={fadeUp}
-        >
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={fadeUp}>
           <SectionHeader
             titleAr="أسعار الصرف"
             titleEn="Exchange Rates"
@@ -123,59 +72,35 @@ export default function CurrencySection() {
           />
         </motion.div>
 
-        {/* ── ROW 1: USD Hero Card ────────────────────────────────── */}
+        {/* ── ROW 1: USD Hero Card ── */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="glass usd-hero-card"
           dir={isRtl ? "rtl" : "ltr"}
+          className="glass mb-5 relative overflow-hidden p-8"
           style={{
-            padding: "32px",
-            marginBottom: 20,
             display: "grid",
             gridTemplateColumns: "60% 40%",
             gap: 24,
             alignItems: "center",
-            position: "relative",
-            overflow: "hidden",
-            background:
-              "linear-gradient(135deg, rgba(59,130,246,0.06), var(--bg-card))",
+            background: "linear-gradient(135deg, rgba(59,130,246,0.06), var(--bg-card))",
             borderColor: "rgba(59,130,246,0.2)",
           }}
         >
           {/* Watermark */}
           <div
             aria-hidden
-            style={{
-              position: "absolute",
-              top: "50%",
-              [isRtl ? "left" : "right"]: -20,
-              transform: "translateY(-50%)",
-              fontSize: 120,
-              fontWeight: 900,
-              color: "var(--text-1)",
-              opacity: 0.025,
-              userSelect: "none",
-              pointerEvents: "none",
-              fontFamily: "var(--font-display)",
-              letterSpacing: -4,
-            }}
+            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 select-none font-['Outfit',sans-serif] text-[120px] font-black leading-none text-[color:var(--text-1)] opacity-[0.025] ${isRtl ? "-left-5" : "-right-5"}`}
+            style={{ letterSpacing: -4 }}
           >
             USD
           </div>
 
           {/* Left: big rate */}
           <div>
-            <div
-              style={{
-                fontSize: 12,
-                color: "var(--text-3)",
-                fontWeight: 500,
-                marginBottom: 8,
-              }}
-            >
+            <div className="mb-2 text-[12px] font-medium text-[color:var(--text-3)]">
               {lang === "ar" ? "سعر الدولار الأمريكي" : "US Dollar Rate"}
             </div>
             {usdRate > 0 ? (
@@ -183,46 +108,28 @@ export default function CurrencySection() {
                 value={usdRate}
                 lang={lang}
                 decimals={2}
-                style={{
-                  fontSize: "clamp(2.8rem, 6vw, 5rem)",
-                  fontWeight: 900,
-                  color: "var(--blue)",
-                  lineHeight: 1,
-                }}
+                style={{ fontSize: "clamp(2.8rem, 6vw, 5rem)", fontWeight: 900, color: "var(--blue)", lineHeight: 1 }}
               />
             ) : (
               <SkeletonCard height={60} />
             )}
-            <div style={{ fontSize: 13, color: "var(--text-3)", marginTop: 8 }}>
+            <div className="mt-2 text-[13px] text-[color:var(--text-3)]">
               {lang === "ar" ? "جنيه مصري" : "Egyptian Pound"}
             </div>
-            <div style={{ marginTop: 12 }}>
+            <div className="mt-3">
               <Badge value={changes["USD"] ?? 0} />
             </div>
           </div>
 
           {/* Right: mini chart */}
-          <div style={{ minWidth: 0, minHeight: 1 }}>
-            <PriceChart
-              data={usdMockData}
-              color="var(--blue)"
-              height={120}
-              gradientId="usdArea"
-            />
+          <div className="min-h-[1px] min-w-0">
+            <PriceChart data={usdMockData} color="var(--blue)" height={120} gradientId="usdArea" />
           </div>
         </motion.div>
 
-        {/* ── ROW 2: Currency Grid ────────────────────────────────── */}
+        {/* ── ROW 2: Currency Grid ── */}
         {isLoading && !currencyData ? (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(4, 1fr)",
-              gap: 16,
-              marginBottom: 20,
-            }}
-            className="currency-grid"
-          >
+          <div className="mb-5 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
               <SkeletonCard key={i} height={130} />
             ))}
@@ -233,13 +140,7 @@ export default function CurrencySection() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.1 }}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(4, 1fr)",
-              gap: 16,
-              marginBottom: 20,
-            }}
-            className="currency-grid"
+            className="mb-5 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4"
           >
             {GRID_CURRENCIES.map((code) => {
               const rate = egpRates[code] ?? 0;
@@ -255,22 +156,11 @@ export default function CurrencySection() {
                   style={{ padding: 18, textAlign: isRtl ? "right" : "left" }}
                 >
                   {/* Flag + code + name */}
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 10,
-                      marginBottom: 10,
-                    }}
-                  >
-                    <span style={{ fontSize: 20 }}>{FLAG[code] ?? "🏳️"}</span>
+                  <div className="mb-2.5 flex items-center gap-2.5">
+                    <span className="text-[20px]">{FLAG[code] ?? "🏳️"}</span>
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: 14 }}>
-                        {code}
-                      </div>
-                      <div style={{ fontSize: 11, color: "var(--text-3)" }}>
-                        {tCurrency(lang, code)}
-                      </div>
+                      <div className="text-[14px] font-bold">{code}</div>
+                      <div className="text-[11px] text-[color:var(--text-3)]">{tCurrency(lang, code)}</div>
                     </div>
                   </div>
 
@@ -281,43 +171,18 @@ export default function CurrencySection() {
                         value={rate}
                         lang="en"
                         decimals={rate > 10 ? 2 : rate > 1 ? 3 : 4}
-                        style={{
-                          fontSize: 20,
-                          fontWeight: 800,
-                          color: "var(--blue)",
-                        }}
+                        style={{ fontSize: 20, fontWeight: 800, color: "var(--blue)" }}
                       />
-                      <div
-                        style={{
-                          fontSize: 11,
-                          color: "var(--text-3)",
-                          marginBottom: 8,
-                        }}
-                      >
-                        EGP
-                      </div>
+                      <div className="mb-2 text-[11px] text-[color:var(--text-3)]">EGP</div>
                       <Badge value={change} />
-
                       {/* Strength bar */}
-                      <div
-                        style={{
-                          marginTop: 10,
-                          height: 3,
-                          borderRadius: 99,
-                          background: "var(--bg-card-2)",
-                          overflow: "hidden",
-                        }}
-                      >
+                      <div className="mt-2.5 h-[3px] overflow-hidden rounded-full bg-[color:var(--bg-card-2)]">
                         <motion.div
                           initial={{ width: 0 }}
                           whileInView={{ width: `${strength.toFixed(1)}%` }}
                           viewport={{ once: true }}
                           transition={{ duration: 0.8, ease: "easeOut" }}
-                          style={{
-                            height: "100%",
-                            background: "var(--gold)",
-                            borderRadius: 99,
-                          }}
+                          className="h-full rounded-full bg-[color:var(--gold)]"
                         />
                       </div>
                     </>
@@ -330,52 +195,25 @@ export default function CurrencySection() {
           </motion.div>
         )}
 
-        {/* ── ROW 3: Currency Converter ───────────────────────────── */}
+        {/* ── ROW 3: Currency Converter ── */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="glass-gold"
           dir={isRtl ? "rtl" : "ltr"}
-          style={{ padding: "28px", maxWidth: 640, minWidth: 0, minHeight: 1 }}
+          className="glass-gold min-h-[1px] min-w-0 max-w-[640px] p-7"
         >
-          <div
-            style={{
-              fontSize: 14,
-              color: "var(--gold)",
-              fontWeight: 700,
-              marginBottom: 20,
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
+          <div className={`mb-5 flex items-center gap-2 text-[14px] font-bold text-[color:var(--gold)] ${isRtl ? "font-ar" : "font-display"}`}>
             <ArrowLeftRight size={16} />
             {t(lang, "currency.converter")}
           </div>
 
           {/* Inputs row */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr auto 1fr",
-              gap: 12,
-              alignItems: "flex-end",
-              marginBottom: 20,
-            }}
-            className="converter-row"
-          >
+          <div className="mb-5 grid grid-cols-[1fr_auto_1fr] items-end gap-3 max-[480px]:grid-cols-1">
             {/* Amount + From */}
             <div>
-              <label
-                style={{
-                  fontSize: 12,
-                  color: "var(--text-3)",
-                  display: "block",
-                  marginBottom: 6,
-                }}
-              >
+              <label className={`mb-1.5 block text-[12px] text-[color:var(--text-3)] ${isRtl ? "font-ar" : "font-display"}`}>
                 {lang === "ar" ? "المبلغ" : "Amount"}
               </label>
               <input
@@ -383,99 +221,39 @@ export default function CurrencySection() {
                 type="number"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: "10px 14px",
-                  background: "var(--bg-input)",
-                  border: "1px solid var(--border-2)",
-                  borderRadius: "var(--r-sm)",
-                  color: "var(--text-1)",
-                  fontSize: 16,
-                  fontFamily: "var(--font-mono)",
-                  outline: "none",
-                  boxSizing: "border-box",
-                }}
+                className="mb-2 w-full rounded-[var(--r-sm)] border border-[color:var(--border-2)] bg-[color:var(--bg-input)] px-3.5 py-2.5 font-['Outfit',monospace] text-[16px] text-[color:var(--text-1)] outline-none box-border"
               />
-              <select
-                id="converter-from"
-                value={fromCurrency}
-                onChange={(e) => setFromCurrency(e.target.value)}
-                style={{ ...selectStyle, marginTop: 8 }}
-              >
-                {CURRENCIES.map((c) => (
-                  <option key={c} value={c}>
-                    {FLAG[c]} {c}
-                  </option>
-                ))}
+              <select id="converter-from" value={fromCurrency} onChange={(e) => setFromCurrency(e.target.value)} className={inputClass}>
+                {CURRENCIES.map((c) => <option key={c} value={c}>{FLAG[c]} {c}</option>)}
               </select>
             </div>
 
-            {/* Arrow icon */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                paddingBottom: 4,
-                color: "var(--gold)",
-              }}
-            >
+            {/* Arrow */}
+            <div className="flex items-center justify-center pb-1 text-[color:var(--gold)] max-[480px]:justify-center">
               <ArrowLeftRight size={20} />
             </div>
 
             {/* To */}
             <div>
-              <label
-                style={{
-                  fontSize: 12,
-                  color: "var(--text-3)",
-                  display: "block",
-                  marginBottom: 6,
-                }}
-              >
+              <label className={`mb-1.5 block text-[12px] text-[color:var(--text-3)] ${isRtl ? "font-ar" : "font-display"}`}>
                 {lang === "ar" ? "إلى" : "To"}
               </label>
-              <div
-                style={{
-                  padding: "10px 14px",
-                  background: "rgba(212,168,67,0.08)",
-                  border: "1px solid var(--border-gold)",
-                  borderRadius: "var(--r-sm)",
-                  minHeight: 42,
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
+              <div className="mb-2 flex min-h-[42px] items-center rounded-[var(--r-sm)] border border-[color:var(--border-gold)] bg-[rgba(212,168,67,0.08)] px-3.5 py-2.5">
                 <AnimatedNumber
                   value={converted}
                   lang="en"
-                  decimals={
-                    toCurrency === "JPY" || toCurrency === "KWD" ? 2 : 2
-                  }
-                  style={{
-                    fontSize: 18,
-                    fontWeight: 800,
-                    color: "var(--gold)",
-                  }}
+                  decimals={2}
+                  style={{ fontSize: 18, fontWeight: 800, color: "var(--gold)" }}
                 />
               </div>
-              <select
-                id="converter-to"
-                value={toCurrency}
-                onChange={(e) => setToCurrency(e.target.value)}
-                style={{ ...selectStyle, marginTop: 8 }}
-              >
-                {CURRENCIES.map((c) => (
-                  <option key={c} value={c}>
-                    {FLAG[c]} {c}
-                  </option>
-                ))}
+              <select id="converter-to" value={toCurrency} onChange={(e) => setToCurrency(e.target.value)} className={inputClass}>
+                {CURRENCIES.map((c) => <option key={c} value={c}>{FLAG[c]} {c}</option>)}
               </select>
             </div>
           </div>
 
           {/* Rate footnote */}
-          <div style={{ fontSize: 11, color: "var(--text-3)" }}>
+          <div className="text-[11px] text-[color:var(--text-3)]">
             1 {fromCurrency} ={" "}
             {fromCurrency === "EGP"
               ? `${(1 / (egpRates[toCurrency] ?? 1)).toFixed(4)} ${toCurrency}`
@@ -483,19 +261,6 @@ export default function CurrencySection() {
           </div>
         </motion.div>
       </div>
-
-      <style>{`
-        @media (max-width: 960px) {
-          .currency-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
-        @media (max-width: 520px) {
-          .currency-grid { grid-template-columns: 1fr !important; }
-        }
-        .converter-row { grid-template-columns: 1fr auto 1fr !important; }
-        @media (max-width: 480px) {
-          .converter-row { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
     </section>
   );
 }

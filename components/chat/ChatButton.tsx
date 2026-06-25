@@ -1,15 +1,13 @@
-﻿"use client";
+"use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import { X, MessageSquare } from "lucide-react";
 import { useChatStore } from "@/store/chatStore";
 import { useLangStore } from "@/store/langStore";
 import { t } from "@/lib/i18n";
 
 /**
- * Authentic Gemini 4-pointed star shape.
- * Uses cubic bezier curves for the characteristic concave sides.
- * Gradient: warm white -> gold.
+ * Gemini 4-pointed star — kept as a named export for ChatPopup header.
  */
 export function GeminiIcon({ size = 28, id = "fab" }: { size?: number; id?: string }) {
   const gradId = `gGrad-${id}`;
@@ -24,28 +22,13 @@ export function GeminiIcon({ size = 28, id = "fab" }: { size?: number; id?: stri
     >
       <defs>
         <linearGradient id={gradId} x1="12" y1="1" x2="12" y2="23" gradientUnits="userSpaceOnUse">
-          <stop offset="0%"   stopColor="#FFFFFF" stopOpacity="1" />
-          <stop offset="45%"  stopColor="#F8E08A" stopOpacity="1" />
-          <stop offset="100%" stopColor="#D4A843" stopOpacity="1" />
+          <stop offset="0%"   stopColor="#FFFFFF" />
+          <stop offset="40%"  stopColor="#F8E08A" />
+          <stop offset="100%" stopColor="#D4A843" />
         </linearGradient>
       </defs>
-      {/*
-        The real Gemini star: a 4-pointed shape where each side curves
-        inward, creating an elegant hourglass silhouette both vertically
-        and horizontally.
-
-        Points:  top (12,1)  right (23,12)  bottom (12,23)  left (1,12)
-        Bezier control points pull sides inward toward the center (12,12).
-      */}
       <path
-        d="
-          M 12 1
-          C 12 1,  13.5 8,  23 12
-          C 13.5 16, 12 23,  12 23
-          C 12 23,  10.5 16,  1 12
-          C 10.5 8,  12 1,   12 1
-          Z
-        "
+        d="M12 1 C12 1 13.5 8 23 12 C13.5 16 12 23 12 23 C12 23 10.5 16 1 12 C10.5 8 12 1 12 1 Z"
         fill={`url(#${gradId})`}
       />
     </svg>
@@ -54,16 +37,15 @@ export function GeminiIcon({ size = 28, id = "fab" }: { size?: number; id?: stri
 
 export default function ChatButton() {
   const { toggle, isOpen } = useChatStore();
-  const lang  = useLangStore((s) => s.lang);
+  const lang = useLangStore((s) => s.lang);
   const isRtl = lang === "ar";
 
   return (
     <motion.div
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
-      transition={{ delay: 1.8, type: "spring", stiffness: 260, damping: 22 }}
-      className="chat-fab-wrap"
-      style={{ position: "fixed", bottom: 28, zIndex: 1000 }}
+      transition={{ delay: 1.2, type: "spring", stiffness: 300, damping: 24 }}
+      className="chat-fab-wrap fixed bottom-7 z-[1000]"
     >
       {/* Tooltip */}
       <AnimatePresence>
@@ -74,124 +56,83 @@ export default function ChatButton() {
             animate={{ opacity: 0 }}
             whileHover={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            style={{
-              position: "absolute",
-              bottom: "calc(100% + 10px)",
-              [isRtl ? "left" : "right"]: 0,
-              background: "rgba(15,21,38,0.97)",
-              border: "1px solid rgba(212,168,67,0.35)",
-              borderRadius: 10,
-              padding: "6px 14px",
-              fontSize: 12,
-              fontWeight: 600,
-              color: "#F0C865",
-              whiteSpace: "nowrap",
-              pointerEvents: "none",
-              boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
-              letterSpacing: "0.01em",
-            }}
+            className={`pointer-events-none absolute bottom-[calc(100%+12px)] whitespace-nowrap rounded-lg border border-[rgba(212,168,67,0.3)] px-3.5 py-1.5 text-[12px] font-semibold text-[#F0C865] backdrop-blur-xl ${
+              isRtl ? "left-0" : "right-0"
+            }`}
+            style={{ background: "rgba(11,17,32,0.96)" }}
           >
             {t(lang, "chat.tooltip")}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* FAB */}
+      {/* ── FAB Button ── */}
       <motion.button
         id="chat-toggle-button"
         onClick={toggle}
         aria-label={t(lang, "chat.tooltip")}
-        whileHover={{ scale: 1.07 }}
-        whileTap={{ scale: 0.93 }}
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.94 }}
+        className="relative flex h-14 w-14 cursor-pointer items-center justify-center rounded-2xl outline-none"
         style={{
-          position: "relative",
-          width: 58,
-          height: 58,
-          borderRadius: "50%",
-          /*
-           * When CLOSED: deep navy → indigo gradient so the gold star pops.
-           * When OPEN: neutral dark card style.
-           */
           background: isOpen
-            ? "rgba(24,32,52,0.97)"
-            : "linear-gradient(145deg, #0D1B3E 0%, #1A2650 50%, #0F2040 100%)",
+            ? "rgba(17,28,50,1)"
+            : "linear-gradient(145deg, #0D1B3E 0%, #162549 100%)",
           border: isOpen
             ? "1px solid rgba(255,255,255,0.1)"
-            : "1.5px solid rgba(212,168,67,0.45)",
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
+            : "1px solid rgba(212,168,67,0.45)",
           boxShadow: isOpen
-            ? "0 4px 18px rgba(0,0,0,0.5)"
-            : [
-                "0 0 0 0px rgba(212,168,67,0)",
-                "0 6px 24px rgba(212,168,67,0.25)",
-                "0 2px 10px rgba(0,0,0,0.45)",
-                "inset 0 1px 0 rgba(255,255,255,0.06)",
-              ].join(", "),
-          outline: "none",
+            ? "0 4px 20px rgba(0,0,0,0.5)"
+            : "0 0 0 0 rgba(212,168,67,0), 0 8px 32px rgba(212,168,67,0.22), 0 2px 12px rgba(0,0,0,0.5)",
           transition: "background 0.25s, border-color 0.25s, box-shadow 0.25s",
+          animation: !isOpen ? "fabPulse 3.5s ease-in-out infinite" : "none",
         }}
       >
-        {/* Animated pulse rings when closed */}
+        {/* Subtle ring — only when closed */}
         {!isOpen && (
-          <>
-            <span
-              style={{
-                position: "absolute",
-                inset: -6,
-                borderRadius: "50%",
-                border: "1.5px solid rgba(212,168,67,0.3)",
-                animation: "fabRing 2.6s ease-out infinite",
-                pointerEvents: "none",
-              }}
-            />
-            <span
-              style={{
-                position: "absolute",
-                inset: -14,
-                borderRadius: "50%",
-                border: "1px solid rgba(212,168,67,0.12)",
-                animation: "fabRing 2.6s ease-out 0.8s infinite",
-                pointerEvents: "none",
-              }}
-            />
-          </>
+          <span
+            className="pointer-events-none absolute inset-0 rounded-2xl border border-[rgba(212,168,67,0.2)]"
+            style={{ animation: "fabRing 2.4s ease-out infinite" }}
+          />
         )}
 
-        {/* Icon swap */}
+        {/* Icon swap — Gemini star ↔ X */}
         <AnimatePresence mode="wait">
           {isOpen ? (
             <motion.span
               key="close"
-              initial={{ rotate: -90, opacity: 0, scale: 0.7 }}
+              initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
               animate={{ rotate: 0, opacity: 1, scale: 1 }}
-              exit={{ rotate: 90, opacity: 0, scale: 0.7 }}
-              transition={{ duration: 0.18 }}
-              style={{ color: "rgba(148,163,184,0.85)", display: "flex" }}
+              exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="flex text-[rgba(148,163,184,0.9)]"
             >
-              <X size={20} strokeWidth={2} />
+              <X size={20} strokeWidth={2.5} />
             </motion.span>
           ) : (
             <motion.span
               key="gem"
-              initial={{ rotate: 45, opacity: 0, scale: 0.5 }}
+              initial={{ rotate: 30, opacity: 0, scale: 0.5 }}
               animate={{ rotate: 0, opacity: 1, scale: 1 }}
-              exit={{ rotate: -45, opacity: 0, scale: 0.5 }}
-              transition={{ duration: 0.22, type: "spring", stiffness: 280, damping: 20 }}
-              style={{ display: "flex", filter: "drop-shadow(0 0 6px rgba(212,168,67,0.55))" }}
+              exit={{ rotate: -30, opacity: 0, scale: 0.5 }}
+              transition={{ duration: 0.2, type: "spring", stiffness: 320, damping: 22 }}
+              className="flex"
             >
-              <GeminiIcon size={28} id="fab" />
+              <GeminiIcon size={28} id="fab-main" />
             </motion.span>
           )}
         </AnimatePresence>
       </motion.button>
 
       <style>{`
+        @keyframes fabPulse {
+          0%, 100% { box-shadow: 0 8px 32px rgba(212,168,67,0.18), 0 2px 12px rgba(0,0,0,0.5); }
+          50%       { box-shadow: 0 8px 40px rgba(212,168,67,0.32), 0 2px 16px rgba(0,0,0,0.55); }
+        }
         @keyframes fabRing {
-          0%   { transform: scale(1); opacity: 0.9; }
-          100% { transform: scale(1.8); opacity: 0; }
+          0%   { transform: scale(1);   opacity: 0.7; }
+          80%  { transform: scale(1.6); opacity: 0; }
+          100% { transform: scale(1.6); opacity: 0; }
         }
         /* Desktop: position by text direction */
         @media (min-width: 768px) {

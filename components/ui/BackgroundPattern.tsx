@@ -1,206 +1,92 @@
 "use client";
 
-import { motion } from "framer-motion";
-
+/**
+ * BackgroundPattern — purely decorative.
+ * Performance notes:
+ * - Orbs use `will-change: transform` via CSS to promote to their own GPU layer.
+ * - On mobile (<640px), `.bg-pattern-orb` is hidden via CSS to avoid costly repaints.
+ * - Floating currency symbols use `animation-fill-mode: both` to reduce GC pressure.
+ * - `contain: strict` on the wrapper stops layout thrash from affecting the rest of the page.
+ */
 export default function BackgroundPattern() {
   return (
     <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 0,
-        pointerEvents: "none",
-        overflow: "hidden",
-      }}
+      aria-hidden
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      style={{ contain: "strict" }}
     >
-      <div
+      {/* Dot grid mask — rendered as CSS background on body, not here */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(212,168,67,0.12)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_100%_100%_at_50%_50%,black_20%,transparent_80%)] [-webkit-mask-image:radial-gradient(ellipse_100%_100%_at_50%_50%,black_20%,transparent_80%)]" />
+
+      {/* ── Ambient orbs (hidden on mobile via .bg-pattern-orb) ── */}
+      <div className="bg-pattern-orb absolute left-[78%] top-[8%] h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
-          position: "absolute",
-          inset: 0,
-          backgroundImage: `radial-gradient(circle, rgba(212,168,67,0.15) 1px, transparent 1px)`,
-          backgroundSize: "40px 40px",
-          maskImage:
-            "radial-gradient(ellipse 100% 100% at 50% 50%, black 20%, transparent 80%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 100% 100% at 50% 50%, black 20%, transparent 80%)",
+          background: "radial-gradient(circle, rgba(212,168,67,0.07) 0%, transparent 70%)",
+          filter: "blur(80px)",
+          willChange: "transform",
+          animation: "driftOrb 14s ease-in-out infinite alternate",
+        }}
+      />
+      <div className="bg-pattern-orb absolute left-[5%] top-[55%] h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{
+          background: "radial-gradient(circle, rgba(59,130,246,0.055) 0%, transparent 70%)",
+          filter: "blur(80px)",
+          willChange: "transform",
+          animation: "driftOrb 18s ease-in-out 3s infinite alternate",
+        }}
+      />
+      <div className="bg-pattern-orb absolute left-[60%] top-[78%] h-[350px] w-[350px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{
+          background: "radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 70%)",
+          filter: "blur(80px)",
+          willChange: "transform",
+          animation: "driftOrb 16s ease-in-out 6s infinite alternate",
         }}
       />
 
+      {/* ── Horizontal scan lines ── */}
       {[
-        {
-          top: "8%",
-          left: "80%",
-          size: 500,
-          color: "rgba(212,168,67,0.07)",
-          dur: 14,
-          delay: 0,
-        },
-        {
-          top: "55%",
-          left: "5%",
-          size: 420,
-          color: "rgba(59,130,246,0.06)",
-          dur: 18,
-          delay: 3,
-        },
-        {
-          top: "80%",
-          left: "60%",
-          size: 360,
-          color: "rgba(139,92,246,0.055)",
-          dur: 16,
-          delay: 6,
-        },
-        {
-          top: "30%",
-          left: "45%",
-          size: 280,
-          color: "rgba(16,185,129,0.05)",
-          dur: 20,
-          delay: 9,
-        },
-      ].map((orb, i) => (
-        <motion.div
-          key={i}
+        { top: "15%", dur: "4s", del: "0s" },
+        { top: "38%", dur: "5s", del: "0.8s" },
+        { top: "62%", dur: "6s", del: "1.6s" },
+        { top: "84%", dur: "7s", del: "2.4s" },
+      ].map(({ top, dur, del }) => (
+        <div
+          key={top}
+          className="absolute left-0 right-0 h-px"
           style={{
-            position: "absolute",
-            top: orb.top,
-            left: orb.left,
-            width: orb.size,
-            height: orb.size,
-            borderRadius: "50%",
-            background: `radial-gradient(circle, ${orb.color} 0%, transparent 70%)`,
-            transform: "translate(-50%,-50%)",
-            filter: "blur(40px)",
-          }}
-          animate={{ y: [0, -30, 0], x: [0, 15, 0] }}
-          transition={{
-            duration: orb.dur,
-            delay: orb.delay,
-            repeat: Infinity,
-            ease: "easeInOut",
+            top,
+            background: "linear-gradient(to right, transparent 5%, rgba(212,168,67,0.06) 50%, transparent 95%)",
+            animation: `linePulse ${dur} ease-in-out ${del} infinite`,
           }}
         />
       ))}
 
-      {[15, 35, 55, 75, 92].map((top, i) => (
-        <motion.div
-          key={i}
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: `${top}%`,
-            height: "1px",
-            background:
-              "linear-gradient(to right,transparent 5%,rgba(212,168,67,0.06) 50%,transparent 95%)",
-          }}
-          animate={{ opacity: [0.3, 0.8, 0.3] }}
-          transition={{
-            duration: 4 + i,
-            delay: i * 0.8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
-
+      {/* ── Floating currency symbols — hidden on mobile ── */}
       {[
-        {
-          char: "$",
-          left: "6%",
-          dur: 22,
-          delay: 0,
-          size: 16,
-          opacity: 0.07,
-          color: "#3B82F6",
-        },
-        {
-          char: "€",
-          left: "15%",
-          dur: 28,
-          delay: 5,
-          size: 13,
-          opacity: 0.06,
-          color: "#9a9a9a",
-        },
-        {
-          char: "£",
-          left: "28%",
-          dur: 20,
-          delay: 11,
-          size: 15,
-          opacity: 0.06,
-          color: "#D4A843",
-        },
-        {
-          char: "¥",
-          left: "42%",
-          dur: 25,
-          delay: 3,
-          size: 12,
-          opacity: 0.05,
-          color: "#9a9a9a",
-        },
-        {
-          char: "↑",
-          left: "58%",
-          dur: 18,
-          delay: 8,
-          size: 14,
-          opacity: 0.07,
-          color: "#10B981",
-        },
-        {
-          char: "%",
-          left: "70%",
-          dur: 30,
-          delay: 2,
-          size: 11,
-          opacity: 0.06,
-          color: "#9a9a9a",
-        },
-        {
-          char: "₽",
-          left: "82%",
-          dur: 23,
-          delay: 14,
-          size: 13,
-          opacity: 0.06,
-          color: "#D4A843",
-        },
-        {
-          char: "↓",
-          left: "92%",
-          dur: 26,
-          delay: 7,
-          size: 14,
-          opacity: 0.07,
-          color: "#EF4444",
-        },
-      ].map((s, i) => (
-        <motion.span
-          key={i}
+        { sym: "$",  left: "6%",  color: "#3B82F6", dur: "22s", del: "0s",  size: "clamp(28px,4vw,48px)" },
+        { sym: "€",  left: "15%", color: "#9a9a9a", dur: "28s", del: "5s",  size: "clamp(28px,4vw,48px)" },
+        { sym: "£",  left: "28%", color: "#D4A843", dur: "20s", del: "11s", size: "clamp(28px,4vw,48px)" },
+        { sym: "¥",  left: "42%", color: "#9a9a9a", dur: "25s", del: "3s",  size: "clamp(24px,3vw,40px)" },
+        { sym: "↑",  left: "58%", color: "#10B981", dur: "18s", del: "8s",  size: "clamp(24px,3vw,40px)" },
+        { sym: "%",  left: "70%", color: "#9a9a9a", dur: "30s", del: "2s",  size: "clamp(24px,3vw,40px)" },
+        { sym: "₽",  left: "82%", color: "#D4A843", dur: "23s", del: "14s", size: "clamp(24px,3vw,40px)" },
+        { sym: "↓",  left: "92%", color: "#EF4444", dur: "26s", del: "7s",  size: "clamp(24px,3vw,40px)" },
+      ].map(({ sym, left, color, dur, del, size }) => (
+        <span
+          key={`${sym}-${left}`}
+          className="bg-pattern-orb pointer-events-none absolute -bottom-12 select-none font-bold"
           style={{
-            position: "absolute",
-            bottom: -40,
-            left: s.left,
-            fontSize: s.size,
-            color: s.color,
-            opacity: s.opacity,
-            fontFamily: "monospace",
-            fontWeight: 700,
-            pointerEvents: "none",
-            userSelect: "none",
+            left,
+            color,
+            fontSize: size,
+            opacity: 0.065,
+            animation: `floatSymbol ${dur} linear ${del} infinite`,
+            animationFillMode: "both",
           }}
-          animate={{ y: ["0px", `calc(-100vh - 60px)`] }}
-          transition={{
-            duration: s.dur,
-            delay: s.delay,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-        />
+        >
+          {sym}
+        </span>
       ))}
     </div>
   );

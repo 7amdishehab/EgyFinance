@@ -16,7 +16,7 @@ import { goldMockData } from "@/lib/mockData";
 import { fadeUp, stagger } from "@/lib/animations";
 import type { GoldGrams } from "@/types/market";
 
-/* ── Karat Card ─────────────────────────────────────────────────── */
+/* ── Karat Card ── */
 interface KaratCardProps {
   label: string;
   karat: string;
@@ -36,52 +36,29 @@ function KaratCard({
 }: KaratCardProps) {
   return (
     <div
-      className="glass"
+      className={`glass relative flex flex-col gap-1.5 overflow-hidden p-[22px_20px] ${
+        highlight ? "shadow-[0_0_28px_rgba(212,168,67,0.18)]" : ""
+      }`}
       style={{
-        padding: "22px 20px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 6,
-        position: "relative",
-        overflow: "hidden",
         background: highlight
           ? "linear-gradient(135deg, rgba(212,168,67,0.10), var(--bg-card))"
           : "linear-gradient(135deg, rgba(212,168,67,0.04), var(--bg-card))",
         borderColor: highlight ? "var(--border-gold)" : "var(--border-1)",
-        boxShadow: highlight ? "0 0 28px rgba(212,168,67,0.18)" : undefined,
       }}
     >
       {/* Watermark */}
       <div
         aria-hidden
-        style={{
-          position: "absolute",
-          bottom: -10,
-          right: lang === "ar" ? "auto" : -8,
-          left: lang === "ar" ? -8 : "auto",
-          fontSize: 90,
-          fontWeight: 900,
-          color: "var(--text-1)",
-          opacity: 0.04,
-          lineHeight: 1,
-          userSelect: "none",
-          pointerEvents: "none",
-          fontFamily: "var(--font-display)",
-        }}
+        className={`pointer-events-none absolute -bottom-2.5 select-none font-['Outfit',sans-serif] text-[90px] font-black leading-none text-[color:var(--text-1)] opacity-[0.04] ${
+          lang === "ar" ? "-left-2" : "-right-2"
+        }`}
       >
         {karat}
       </div>
 
       {/* Header row */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 8,
-        }}
-      >
-        <span style={{ fontSize: 12, color: "var(--text-3)", fontWeight: 500 }}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[12px] font-medium text-[color:var(--text-3)]">
           {label}
         </span>
         <Badge value={change} />
@@ -101,14 +78,14 @@ function KaratCard({
       />
 
       {/* Unit */}
-      <div style={{ fontSize: 11, color: "var(--text-3)" }}>
+      <div className="text-[11px] text-[color:var(--text-3)]">
         {t(lang, "gold.egpPerGram")}
       </div>
     </div>
   );
 }
 
-/* ── Gold Section ───────────────────────────────────────────────── */
+/* ── Gold Section ── */
 export default function GoldSection() {
   const { goldData, silverData, currencyData, isLoading, lastUpdated } =
     useMarketStore();
@@ -122,7 +99,6 @@ export default function GoldSection() {
   );
   const hasSilverData = silverData != null;
 
-  // Derived info cards
   const egpRate = currencyData?.egpRates?.["USD"] ?? 50.5;
   const pricePerOunce = goldData?.pricePerOunce ?? 0;
   const usdGoldPrice =
@@ -130,7 +106,6 @@ export default function GoldSection() {
   const silverGoldRatio =
     silverGram && grams?.k21 ? (silverGram / grams.k21).toFixed(4) : null;
 
-  // Chart data — must be computed as a hook at top level (not inside JSX)
   const chartData = useMemo(() => {
     const latest = grams?.k21 ?? null;
     const baseDate = goldData?.timestamp
@@ -141,10 +116,10 @@ export default function GoldSection() {
       const count = 12;
       for (let i = count - 1; i >= 0; i--) {
         const d = new Date(baseDate.getTime() - i * 5 * 60 * 1000);
-        const time = d.toLocaleTimeString(
-          lang === "ar" ? "ar-EG" : "en-US",
-          { hour: "2-digit", minute: "2-digit" },
-        );
+        const time = d.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
         points.push({ time, price: latest });
       }
       return points;
@@ -184,19 +159,13 @@ export default function GoldSection() {
           />
         </motion.div>
 
-        {/* ── ROW 1: Karat Grid ───────────────────────────────────── */}
+        {/* ── ROW 1: Karat Grid ── */}
         <motion.div
           variants={stagger(0.07)}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.1 }}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
-            gap: 16,
-            marginBottom: 20,
-          }}
-          className="karat-grid"
+          className="mb-5 grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
         >
           {hasGoldData ? (
             KARATS.map(({ key, labelKey, karat, highlight }) => (
@@ -226,17 +195,11 @@ export default function GoldSection() {
             <motion.div
               key="no-data"
               variants={fadeUp}
-              style={{ gridColumn: "1 / -1" }}
+              className="col-span-full"
             >
               <div
-                style={{
-                  padding: "24px",
-                  borderRadius: "var(--r-lg)",
-                  border: "1px solid var(--border-1)",
-                  background: "var(--bg-card)",
-                  color: "var(--text-2)",
-                  textAlign: lang === "ar" ? "right" : "left",
-                }}
+                className="rounded-[var(--r-lg)] border border-[color:var(--border-1)] bg-[color:var(--bg-card)] p-6 text-[color:var(--text-2)]"
+                style={{ textAlign: lang === "ar" ? "right" : "left" }}
               >
                 {lang === "ar"
                   ? "لا تتوفر بيانات أسعار العيارات حالياً"
@@ -246,35 +209,22 @@ export default function GoldSection() {
           )}
         </motion.div>
 
-        {/* ── ROW 2: Silver Card (horizontal full-width) ──────────── */}
+        {/* ── ROW 2: Silver Card ── */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="glass"
+          className="glass mb-5 flex flex-wrap items-center gap-6 p-[20px_28px]"
           style={{
-            padding: "20px 28px",
-            marginBottom: 20,
-            display: "flex",
-            alignItems: "center",
-            gap: 24,
-            flexWrap: "wrap",
             background:
               "linear-gradient(135deg, rgba(148,163,184,0.06), var(--bg-card))",
             borderColor: "var(--border-2)",
           }}
         >
           <LottieSilverCoin size={52} />
-          <div style={{ flex: 1, minWidth: 160 }}>
-            <div
-              style={{
-                fontSize: 12,
-                color: "var(--text-3)",
-                fontWeight: 500,
-                marginBottom: 4,
-              }}
-            >
+          <div className="min-w-[160px] flex-1">
+            <div className="mb-1 text-[12px] font-medium text-[color:var(--text-3)]">
               {t(lang, "gold.silver")}
             </div>
             {silverGram !== null ? (
@@ -291,23 +241,16 @@ export default function GoldSection() {
             ) : (
               <SkeletonCard height={40} />
             )}
-            <div style={{ fontSize: 11, color: "var(--text-3)", marginTop: 2 }}>
+            <div className="mt-0.5 text-[11px] text-[color:var(--text-3)]">
               {t(lang, "gold.egpPerGram")}
             </div>
           </div>
           {hasSilverData ? (
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-end",
-                gap: 8,
-              }}
-            >
+            <div className="flex flex-col items-end gap-2">
               <Badge value={silverData.changePercent} />
-              <div style={{ fontSize: 11, color: "var(--text-3)" }}>
+              <div className="text-[11px] text-[color:var(--text-3)]">
                 {lang === "ar" ? "للأوقية" : "per oz"}&nbsp;
-                <span style={{ color: "var(--text-2)", fontWeight: 600 }}>
+                <span className="font-semibold text-[color:var(--text-2)]">
                   {silverData.pricePerOunce?.toLocaleString("en-US", {
                     maximumFractionDigits: 0,
                   })}{" "}
@@ -318,24 +261,8 @@ export default function GoldSection() {
           ) : isLoading ? (
             <SkeletonCard height={40} />
           ) : (
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-end",
-                gap: 8,
-              }}
-            >
-              <div
-                style={{
-                  padding: "12px 14px",
-                  borderRadius: "var(--r-md)",
-                  border: "1px solid var(--border-1)",
-                  background: "var(--bg-card-2)",
-                  color: "var(--text-2)",
-                  fontSize: 12,
-                }}
-              >
+            <div className="flex flex-col items-end gap-2">
+              <div className="rounded-[var(--r-md)] border border-[color:var(--border-1)] bg-[color:var(--bg-card-2)] p-[12px_14px] text-[12px] text-[color:var(--text-2)]">
                 {lang === "ar"
                   ? "بيانات الفضة غير متاحة حالياً."
                   : "Silver data is currently unavailable."}
@@ -344,28 +271,15 @@ export default function GoldSection() {
           )}
         </motion.div>
 
-        {/* ── ROW 3: Chart (full-width) ───────────────────────────── */}
+        {/* ── ROW 3: Chart ── */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="glass"
-          style={{
-            padding: "24px",
-            marginBottom: 20,
-            minWidth: 0,
-            minHeight: 1,
-          }}
+          className="glass mb-5 min-h-[1px] min-w-0 p-6"
         >
-          <div
-            style={{
-              fontSize: 13,
-              color: "var(--text-2)",
-              fontWeight: 600,
-              marginBottom: 16,
-            }}
-          >
+          <div className="mb-4 text-[13px] font-semibold text-[color:var(--text-2)]">
             {t(lang, "gold.chartTitle")}
           </div>
           <PriceChart
@@ -377,67 +291,36 @@ export default function GoldSection() {
           />
         </motion.div>
 
-        {/* ── ROW 4: Info Row (3 cards) ───────────────────────────── */}
+        {/* ── ROW 4: Info Row (3 cards) ── */}
         <motion.div
           variants={stagger(0.08)}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.1 }}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: 16,
-          }}
-          className="gold-info-grid"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {/* USD price */}
-          <motion.div
-            variants={fadeUp}
-            className="glass"
-            style={{ padding: "20px" }}
-          >
-            <div
-              style={{ fontSize: 11, color: "var(--text-3)", marginBottom: 8 }}
-            >
+          <motion.div variants={fadeUp} className="glass p-5">
+            <div className="mb-2 text-[11px] text-[color:var(--text-3)]">
               {lang === "ar" ? "سعر الذهب (دولار)" : "Gold Price (USD)"}
             </div>
-            <div
-              style={{
-                fontSize: 28,
-                fontWeight: 800,
-                color: "var(--blue)",
-                fontFamily: "var(--font-mono)",
-              }}
-            >
+            <div className="font-['Outfit',monospace] text-[28px] font-extrabold text-[color:var(--blue)]">
               ${usdGoldPrice ?? "—"}
             </div>
-            <div style={{ fontSize: 11, color: "var(--text-3)", marginTop: 4 }}>
+            <div className="mt-1 text-[11px] text-[color:var(--text-3)]">
               {lang === "ar" ? "للأوقية" : "per oz"}
             </div>
           </motion.div>
 
           {/* Silver/Gold ratio */}
-          <motion.div
-            variants={fadeUp}
-            className="glass"
-            style={{ padding: "20px" }}
-          >
-            <div
-              style={{ fontSize: 11, color: "var(--text-3)", marginBottom: 8 }}
-            >
+          <motion.div variants={fadeUp} className="glass p-5">
+            <div className="mb-2 text-[11px] text-[color:var(--text-3)]">
               {lang === "ar" ? "نسبة الفضة / الذهب" : "Silver / Gold Ratio"}
             </div>
-            <div
-              style={{
-                fontSize: 28,
-                fontWeight: 800,
-                color: "var(--gold)",
-                fontFamily: "var(--font-mono)",
-              }}
-            >
+            <div className="font-['Outfit',monospace] text-[28px] font-extrabold text-[color:var(--gold)]">
               {silverGoldRatio ?? "—"}
             </div>
-            <div style={{ fontSize: 11, color: "var(--text-3)", marginTop: 4 }}>
+            <div className="mt-1 text-[11px] text-[color:var(--text-3)]">
               {lang === "ar"
                 ? "جرام فضة / جرام ذهب ٢١"
                 : "silver g / 21K gold g"}
@@ -447,20 +330,15 @@ export default function GoldSection() {
           {/* Last updated */}
           <motion.div
             variants={fadeUp}
-            className="glass"
-            style={{ padding: "20px" }}
+            className="glass p-5 sm:col-span-2 lg:col-span-1"
           >
-            <div
-              style={{ fontSize: 11, color: "var(--text-3)", marginBottom: 8 }}
-            >
+            <div className="mb-2 text-[11px] text-[color:var(--text-3)]">
               {t(lang, "gold.lastUpdated")}
             </div>
-            <div
-              style={{ fontSize: 16, fontWeight: 700, color: "var(--text-1)" }}
-            >
+            <div className="text-[16px] font-bold text-[color:var(--text-1)]">
               {lastUpdated ? timeAgo(lastUpdated.toISOString(), lang) : "—"}
             </div>
-            <div style={{ fontSize: 11, color: "var(--text-3)", marginTop: 4 }}>
+            <div className="mt-1 text-[11px] text-[color:var(--text-3)]">
               {goldData?.timestamp
                 ? new Date(goldData.timestamp).toLocaleTimeString(
                     lang === "ar" ? "ar-EG" : "en-US",
@@ -471,15 +349,6 @@ export default function GoldSection() {
           </motion.div>
         </motion.div>
       </div>
-
-      <style>{`
-        @media (max-width: 768px) {
-          .gold-info-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
-        @media (max-width: 520px) {
-          .gold-info-grid { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
     </section>
   );
 }

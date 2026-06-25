@@ -11,62 +11,26 @@ export default function Footer() {
 
   return (
     <footer
-      style={{
-        background: "var(--bg-surface)",
-        borderTop: "1px solid var(--border-1)",
-        padding: "48px 0 32px",
-        direction: isAr ? "rtl" : "ltr",
-      }}
+      dir={isAr ? "rtl" : "ltr"}
+      className="border-t border-(--border-1) bg-(--bg-surface) py-12 pb-8"
     >
       <div className="container">
         <div className="footer-grid">
-          <div
-            className="footer-brand"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 12,
-              alignItems: isAr ? "flex-end" : "flex-start",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                flexDirection: isAr ? "row-reverse" : "row",
-              }}
-            >
+          <div className="footer-brand flex flex-col gap-3 items-start">
+            <div className="flex items-center">
               <Image
                 src="/assets/logo.png"
                 alt="EgyFinance"
-                width={32}
-                height={32}
-                style={{ objectFit: "contain", borderRadius: 6 }}
+                width={38}
+                height={38}
+                className="rounded-xl object-contain"
                 onError={(e) => {
                   (e.target as HTMLImageElement).style.display = "none";
                 }}
               />
-              <span
-                style={{
-                  fontWeight: 800,
-                  fontSize: "1.1rem",
-                  background: "linear-gradient(135deg,#F0C865,#D4A843)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                EgyFinance
-              </span>
             </div>
             <p
-              style={{
-                fontSize: 13,
-                color: "var(--text-3)",
-                maxWidth: 240,
-                lineHeight: 1.7,
-                textAlign: isAr ? "right" : "left",
-              }}
+              className={`max-w-60 text-[13px] leading-7 text-(--text-3) ${isAr ? "text-right font-ar" : "text-left font-display"}`}
             >
               {isAr
                 ? "منصة متكاملة لتتبع الأسواق المالية المصرية في الوقت الفعلي"
@@ -74,30 +38,11 @@ export default function Footer() {
             </p>
           </div>
 
-          <div
-            className="footer-divider"
-            style={{
-              width: 1,
-              background: "var(--border-1)",
-              alignSelf: "stretch",
-            }}
-          />
+          <div className="footer-divider w-px self-stretch bg-(--border-1) max-sm:hidden" />
 
-          <div
-            className="footer-dev"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-              alignItems: isAr ? "flex-start" : "flex-end",
-            }}
-          >
+          <div className="footer-dev flex flex-col gap-2.5 items-end">
             <p
-              style={{
-                fontSize: 12,
-                color: "var(--text-3)",
-                textAlign: isAr ? "left" : "right",
-              }}
+              className={`text-xs text-(--text-3) ${isAr ? "text-right font-ar" : "text-left font-display"}`}
             >
               {isAr ? "تطوير" : "Developed by"}
             </p>
@@ -106,54 +51,18 @@ export default function Footer() {
               href="https://www.hamdishehab.dev/"
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                flexDirection: isAr ? "row-reverse" : "row",
-                padding: "8px 16px",
-                background: "var(--gold-dim)",
-                border: "1px solid var(--border-gold)",
-                borderRadius: "var(--r-sm)",
-                color: "var(--gold)",
-                fontWeight: 600,
-                fontSize: 14,
-                transition: "background 0.2s, transform 0.15s",
-                textDecoration: "none",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLAnchorElement).style.background = "rgba(212,168,67,0.18)";
-                (e.currentTarget as HTMLAnchorElement).style.transform = "translateY(-1px)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLAnchorElement).style.background = "var(--gold-dim)";
-                (e.currentTarget as HTMLAnchorElement).style.transform = "translateY(0)";
-              }}
+              className="flex items-center gap-1.5 rounded-(--r-sm) border border-(--border-gold) bg-(--gold-dim) px-4 py-2 text-sm font-semibold text-(--gold) transition hover:-translate-y-0.5 hover:bg-[rgba(212,168,67,0.18)]"
             >
               <Heart size={14} />
               Hamdi Shehab
-              <ExternalLink size={12} style={{ opacity: 0.6 }} />
+              <ExternalLink size={12} className="opacity-60" />
             </a>
           </div>
         </div>
 
-        <div
-          style={{
-            padding: "16px 20px",
-            background: "rgba(212,168,67,0.05)",
-            border: "1px solid rgba(212,168,67,0.12)",
-            borderRadius: "var(--r-sm)",
-            marginBottom: 32,
-          }}
-        >
+        <div className="mb-8 rounded-(--r-sm) border border-[rgba(212,168,67,0.12)] bg-[rgba(212,168,67,0.05)] px-5 py-4">
           <p
-            style={{
-              fontSize: 12,
-              color: "var(--text-3)",
-              lineHeight: 1.7,
-              margin: 0,
-              textAlign: isAr ? "right" : "left",
-            }}
+            className={`m-0 text-xs leading-7 text-(--text-3) ${isAr ? "text-right font-ar" : "text-left font-display"}`}
           >
             {isAr
               ? "⚠️ إخلاء مسؤولية: البيانات المعروضة تقريبية ومن مصادر مجانية. لا تُستخدم لأغراض استثمارية. يُنصح بالتحقق من مصادر رسمية."
@@ -162,30 +71,15 @@ export default function Footer() {
         </div>
 
         <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexDirection: isAr ? "row-reverse" : "row",
-            paddingTop: 20,
-            borderTop: "1px solid var(--border-1)",
-            flexWrap: "wrap",
-            gap: 12,
-          }}
+          className={`flex flex-wrap items-center justify-between gap-3 border-t border-(--border-1) pt-5 ${isAr ? "flex-row-reverse" : "flex-row"}`}
         >
-          <p style={{ fontSize: 12, color: "var(--text-3)", margin: 0 }}>
+          <p className="m-0 text-xs text-(--text-3)">
             © {year} EgyFinance.{" "}
             {isAr ? "جميع الحقوق محفوظة" : "All rights reserved"}.
           </p>
-          <p style={{ fontSize: 12, color: "var(--text-3)", margin: 0 }}>
+          <p className="m-0 text-xs text-(--text-3)">
             {isAr ? "مدعوم بـ" : "Powered by"}{" "}
-            <span style={{ color: "var(--gold)", fontWeight: 600 }}>
-              Gemini AI
-            </span>
-            {" & "}
-            <span style={{ color: "var(--blue)", fontWeight: 600 }}>
-              Next.js
-            </span>
+            <span className="font-semibold text-(--gold)">Gemini AI</span>{" "}
           </p>
         </div>
       </div>

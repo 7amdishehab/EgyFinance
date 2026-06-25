@@ -13,29 +13,12 @@ export default function DisclaimerBanner() {
 
   return (
     <div
-      className="disclaimer-banner"
-      style={{
-        background: "rgba(212,168,67,0.08)",
-        border: "1px solid rgba(212,168,67,0.2)",
-        borderRadius: "var(--r-md)",
-        padding: "12px 20px",
-        margin: "16px 24px",
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        direction: isAr ? "rtl" : "ltr",
-      }}
+      className="disclaimer-banner mx-4 my-4 flex items-center gap-3 rounded-[var(--r-md)] border border-[rgba(212,168,67,0.2)] bg-[rgba(212,168,67,0.08)] px-4 py-3 sm:mx-auto sm:w-[90%] sm:px-5 max-md:sm:w-full rtl:flex-row-reverse"
+      dir={isAr ? "rtl" : "ltr"}
     >
-      <AlertTriangle size={18} color="var(--gold)" style={{ flexShrink: 0 }} />
+      <AlertTriangle size={18} className="shrink-0 text-(--gold)" />
       <p
-        style={{
-          margin: 0,
-          flex: 1,
-          fontSize: 13,
-          color: "var(--text-2)",
-          lineHeight: 1.6,
-          fontFamily: isAr ? "var(--font-ar)" : "var(--font-display)",
-        }}
+        className={`m-0 flex-1 text-[13px] leading-6 text-(--text-2) ${isAr ? "font-ar" : "font-display"}`}
       >
         {isAr
           ? "تنبيه: البيانات المعروضة قد تكون تقريبية وليست في الوقت الفعلي الكامل. لا يُعتمد عليها في اتخاذ قرارات استثمارية. يُنصح بالتحقق من مصادر رسمية قبل أي معاملة مالية."
@@ -43,14 +26,7 @@ export default function DisclaimerBanner() {
       </p>
       <button
         onClick={() => setDismissed(true)}
-        style={{
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          color: "var(--text-3)",
-          padding: 4,
-          flexShrink: 0,
-        }}
+        className="shrink-0 cursor-pointer rounded p-1 text-(--text-3) transition hover:bg-white/5 hover:text-(--text-1)"
         aria-label="Dismiss"
       >
         <X size={16} />
