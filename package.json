@@ -7,7 +7,7 @@
     "dev:turbo": "next dev --turbo",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint app components lib store hooks types --ext .js,.jsx,.ts,.tsx"
   },
   "dependencies": {
     "@google/genai": "^2.6.0",

@@ -35,6 +35,9 @@ export default function GlassCard({
         padding: noPad ? 0 : "24px",
         position: "relative",
         overflow: "hidden",
+        boxShadow: glow
+          ? "0 30px 60px rgba(212,168,67,0.08), 0 0 0 1px rgba(212,168,67,0.06)"
+          : undefined,
         ...style,
       }}
       {...props}

@@ -11,14 +11,30 @@ export async function POST(req: NextRequest) {
       { status: 500 },
     );
 
-  let body: any = {};
+  let body: unknown = {};
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const { message, marketContext: ctx = {}, history = [] } = body;
+  const parsed =
+    typeof body === "object" && body !== null
+      ? (body as Record<string, unknown>)
+      : {};
+  const message =
+    typeof parsed["message"] === "string" ? String(parsed["message"]) : "";
+  type MarketContext = {
+    gold?: { pricePerGram?: Record<string, number>; priceUSD?: number };
+    currency?: { rates?: Record<string, number> };
+    silver?: { pricePerGram?: number };
+    stocks?: Array<{ price?: number; changePercent?: number }>;
+  };
+  const ctx =
+    (parsed["marketContext"] as MarketContext) ?? ({} as MarketContext);
+  const history = Array.isArray(parsed["history"])
+    ? (parsed["history"] as unknown[])
+    : [];
   if (!message?.trim())
     return NextResponse.json({ error: "Empty message" }, { status: 400 });
 
@@ -43,9 +59,15 @@ Rules:
 4. Do NOT give specific investment advice
 5. If asked about crypto or unrelated topics, politely decline`;
 
-    const safeHistory = (Array.isArray(history) ? history.slice(-8) : [])
-      .filter((m: any) => m?.role && m?.content)
-      .map((m: any) => ({
+    const safeHistory = (history.slice(-8) as unknown[])
+      .filter(
+        (m): m is { role: string; content: unknown } =>
+          typeof m === "object" &&
+          m !== null &&
+          "role" in m &&
+          "content" in (m as Record<string, unknown>),
+      )
+      .map((m) => ({
         role: m.role === "user" ? "user" : "model",
         parts: [{ text: String(m.content) }],
       }));
@@ -71,11 +93,12 @@ Rules:
       message: response.text,
       timestamp: new Date().toISOString(),
     });
-  } catch (err: any) {
-    console.error("[ai-chat] ERROR:", err?.message ?? err);
-    return NextResponse.json(
-      { error: err?.message ?? "Gemini error" },
-      { status: 500 },
-    );
+  } catch (err: unknown) {
+    const msg =
+      err && typeof err === "object" && "message" in err
+        ? String((err as Record<string, unknown>)["message"])
+        : String(err ?? "Unknown error");
+    console.error("[ai-chat] ERROR:", msg);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

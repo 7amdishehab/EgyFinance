@@ -55,14 +55,13 @@ export default function CurrencySection() {
   const { currencyData, isLoading } = useMarketStore();
   const lang = useLangStore((s) => s.lang);
   const isRtl = lang === "ar";
-  const textAlign = isRtl ? "right" : "left";
 
   // Converter state
   const [amount, setAmount] = useState("1000");
   const [fromCurrency, setFromCurrency] = useState<string>("USD");
   const [toCurrency, setToCurrency] = useState<string>("EGP");
 
-  const egpRates = currencyData?.egpRates ?? {};
+  const egpRates = useMemo(() => currencyData?.egpRates ?? {}, [currencyData]);
   const changes = currencyData?.changes ?? {};
   const usdRate = egpRates["USD"] ?? 0;
 

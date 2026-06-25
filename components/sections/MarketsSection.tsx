@@ -149,7 +149,7 @@ export default function MarketsSection() {
             }}
             className="markets-grid"
           >
-            {(["SPY", "QQQ", "DIA"] as const).map((sym, i) => {
+            {(["SPY", "QQQ", "DIA"] as const).map((sym) => {
               const stock = stocksData.find((s) => s.symbol === sym) ?? null;
               const meta = INDEX_META[sym];
               const color = meta.color;

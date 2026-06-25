@@ -1,5 +1,4 @@
 "use client";
-import { useRef } from "react";
 import { motion } from "framer-motion";
 import { Shield, RefreshCw, Sparkles, ChevronDown } from "lucide-react";
 import { useMarketStore } from "@/store/marketStore";
@@ -9,7 +8,7 @@ import Badge from "@/components/ui/Badge";
 import LottieGoldCoin from "@/components/lottie/LottieGoldCoin";
 import LottieExchange from "@/components/lottie/LottieExchange";
 import LottieAI from "@/components/lottie/LottieAI";
-import { fadeUp, fadeIn } from "@/lib/animations";
+import { fadeIn } from "@/lib/animations";
 
 /* Inline micro sparkline — no Recharts overhead in hero */
 function Sparkline({ values, color }: { values: number[]; color: string }) {

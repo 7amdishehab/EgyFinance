@@ -148,6 +148,19 @@ a {
   font-feature-settings: "tnum";
 }
 
+/* Ensure headings and section titles align correctly in RTL contexts */
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] .section-wrap .container > div > h2 {
+  text-align: right !important;
+}
+
+/* Ensure numeric displays inherit intended color and remain LTR for readability */
+.num {
+  color: inherit !important;
+}
+
 /* ── Scrollbar ── */
 ::-webkit-scrollbar {
   width: 4px;

@@ -11,9 +11,23 @@ export async function POST(req: NextRequest) {
       { status: 500 },
     );
 
-  const { gold, silver, currency, stocks, news } = await req
-    .json()
-    .catch(() => ({}));
+  const body = await req.json().catch(() => ({}));
+  const parsedBody =
+    typeof body === "object" && body !== null
+      ? (body as Record<string, unknown>)
+      : {};
+  type MarketData = {
+    gold?: { pricePerGram?: Record<string, number>; priceUSD?: number };
+    silver?: { pricePerGram?: number };
+    currency?: { rates?: Record<string, number> };
+    stocks?: Array<{ price?: number; changePercent?: number }>;
+    news?: Array<{ title?: string }>;
+  };
+  const gold = parsedBody["gold"] as MarketData["gold"];
+  const silver = parsedBody["silver"] as MarketData["silver"];
+  const currency = parsedBody["currency"] as MarketData["currency"];
+  const stocks = parsedBody["stocks"] as MarketData["stocks"];
+  const news = parsedBody["news"] as MarketData["news"];
 
   try {
     const { GoogleGenAI } = await import("@google/genai");
@@ -30,7 +44,11 @@ export async function POST(req: NextRequest) {
 - S&P 500: ${stocks?.[0]?.price ?? "N/A"} (${stocks?.[0]?.changePercent ?? 0}%)
 - أخبار: ${(news ?? [])
       .slice(0, 3)
-      .map((n: any) => n?.title)
+      .map((n: unknown) =>
+        typeof n === "object" && n !== null && "title" in n
+          ? String((n as Record<string, unknown>)["title"])
+          : "",
+      )
       .filter(Boolean)
       .join(" | ")}
 
@@ -50,8 +68,12 @@ export async function POST(req: NextRequest) {
       .trim();
     const parsed = JSON.parse(text);
     return NextResponse.json(parsed);
-  } catch (err: any) {
-    console.error("[ai-summary] ERROR:", err?.message);
-    return NextResponse.json({ error: err?.message }, { status: 500 });
+  } catch (err: unknown) {
+    const msg =
+      err && typeof err === "object" && "message" in err
+        ? String((err as Record<string, unknown>)["message"])
+        : String(err ?? "Unknown error");
+    console.error("[ai-summary] ERROR:", msg);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

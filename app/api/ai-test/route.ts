@@ -21,7 +21,11 @@ export async function GET() {
       ],
     });
     return NextResponse.json({ ok: true, response: r.text?.trim() });
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const msg =
+      e && typeof e === "object" && "message" in e
+        ? String((e as Record<string, unknown>)["message"])
+        : String(e ?? "Unknown error");
+    return NextResponse.json({ ok: false, error: msg }, { status: 500 });
   }
 }

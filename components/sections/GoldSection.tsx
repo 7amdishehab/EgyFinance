@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useMemo } from "react";
 import { useMarketStore } from "@/store/marketStore";
 import { useLangStore } from "@/store/langStore";
 import { t } from "@/lib/i18n";
@@ -113,9 +114,13 @@ export default function GoldSection() {
     useMarketStore();
   const lang = useLangStore((s) => s.lang);
 
-  const grams = goldData?.pricePerGram as GoldGrams | undefined;
+  const grams = goldData?.pricePerGram ?? null;
   const silverGram = silverData?.pricePerGram ?? null;
   const changePercent = goldData?.changePercent ?? 0;
+  const hasGoldData = Boolean(
+    grams?.k24 || grams?.k21 || grams?.k18 || grams?.k14,
+  );
+  const hasSilverData = silverData != null;
 
   // Derived info cards
   const egpRate = currencyData?.egpRates?.["USD"] ?? 50.5;
@@ -170,29 +175,52 @@ export default function GoldSection() {
           }}
           className="karat-grid"
         >
-          {isLoading && !grams
-            ? [0, 1, 2, 3].map((i) => (
-                <motion.div key={i} variants={fadeUp}>
-                  <SkeletonCard height={160} />
-                </motion.div>
-              ))
-            : KARATS.map(({ key, labelKey, karat, highlight }) => (
-                <motion.div
-                  key={key}
-                  variants={fadeUp}
-                  dir={lang === "ar" ? "rtl" : "ltr"}
-                  style={{ textAlign: lang === "ar" ? "right" : "left" }}
-                >
-                  <KaratCard
-                    label={t(lang, labelKey)}
-                    karat={karat}
-                    price={grams?.[key] ?? 0}
-                    change={changePercent}
-                    lang={lang}
-                    highlight={highlight}
-                  />
-                </motion.div>
-              ))}
+          {hasGoldData ? (
+            KARATS.map(({ key, labelKey, karat, highlight }) => (
+              <motion.div
+                key={key}
+                variants={fadeUp}
+                dir={lang === "ar" ? "rtl" : "ltr"}
+                style={{ textAlign: lang === "ar" ? "right" : "left" }}
+              >
+                <KaratCard
+                  label={t(lang, labelKey)}
+                  karat={karat}
+                  price={grams?.[key] ?? 0}
+                  change={changePercent}
+                  lang={lang}
+                  highlight={highlight}
+                />
+              </motion.div>
+            ))
+          ) : isLoading ? (
+            [0, 1, 2, 3].map((i) => (
+              <motion.div key={i} variants={fadeUp}>
+                <SkeletonCard height={160} />
+              </motion.div>
+            ))
+          ) : (
+            <motion.div
+              key="no-data"
+              variants={fadeUp}
+              style={{ gridColumn: "1 / -1" }}
+            >
+              <div
+                style={{
+                  padding: "24px",
+                  borderRadius: "var(--r-lg)",
+                  border: "1px solid var(--border-1)",
+                  background: "var(--bg-card)",
+                  color: "var(--text-2)",
+                  textAlign: lang === "ar" ? "right" : "left",
+                }}
+              >
+                {lang === "ar"
+                  ? "لا تتوفر بيانات أسعار العيارات حالياً"
+                  : "Gold karat prices are currently unavailable"}
+              </div>
+            </motion.div>
+          )}
         </motion.div>
 
         {/* ── ROW 2: Silver Card (horizontal full-width) ──────────── */}
@@ -244,7 +272,7 @@ export default function GoldSection() {
               {t(lang, "gold.egpPerGram")}
             </div>
           </div>
-          {silverData && (
+          {hasSilverData ? (
             <div
               style={{
                 display: "flex",
@@ -262,6 +290,32 @@ export default function GoldSection() {
                   })}{" "}
                   EGP
                 </span>
+              </div>
+            </div>
+          ) : isLoading ? (
+            <SkeletonCard height={40} />
+          ) : (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "flex-end",
+                gap: 8,
+              }}
+            >
+              <div
+                style={{
+                  padding: "12px 14px",
+                  borderRadius: "var(--r-md)",
+                  border: "1px solid var(--border-1)",
+                  background: "var(--bg-card-2)",
+                  color: "var(--text-2)",
+                  fontSize: 12,
+                }}
+              >
+                {lang === "ar"
+                  ? "بيانات الفضة غير متاحة حالياً."
+                  : "Silver data is currently unavailable."}
               </div>
             </div>
           )}
@@ -292,7 +346,26 @@ export default function GoldSection() {
             {t(lang, "gold.chartTitle")}
           </div>
           <PriceChart
-            data={goldMockData}
+            data={useMemo(() => {
+              const latest = grams?.k21 ?? null;
+              const baseDate = goldData?.timestamp
+                ? new Date(goldData.timestamp)
+                : new Date();
+              if (latest) {
+                const points: { time: string; price: number }[] = [];
+                const count = 12;
+                for (let i = count - 1; i >= 0; i--) {
+                  const d = new Date(baseDate.getTime() - i * 5 * 60 * 1000);
+                  const time = d.toLocaleTimeString(
+                    lang === "ar" ? "ar-EG" : "en-US",
+                    { hour: "2-digit", minute: "2-digit" },
+                  );
+                  points.push({ time, price: latest });
+                }
+                return points;
+              }
+              return goldMockData;
+            }, [goldData, grams, lang])}
             color="var(--gold)"
             height={260}
             showAxis
