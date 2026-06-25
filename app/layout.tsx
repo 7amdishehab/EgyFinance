@@ -40,10 +40,32 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="EgyFinance" />
         <link rel="apple-touch-icon" href="/assets/logo.png" />
-        {/* Anti-flash: set lang/dir/font BEFORE first paint from persisted preference */}
+        {/* Anti-flash: resolve lang BEFORE first paint — saved pref OR device language */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('egyfinance-lang');var d=s?JSON.parse(s):null;var lang=d&&d.state&&d.state.lang?d.state.lang:'ar';var h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';h.style.fontFamily=lang==='ar'?"'Cairo',system-ui,sans-serif":"'Outfit',system-ui,sans-serif";}catch(e){}})();`,
+            __html: `(function(){
+  try{
+    var KEY='egyfinance-lang';
+    var stored=localStorage.getItem(KEY);
+    var lang;
+    if(stored){
+      // User has a saved preference — honour it
+      var parsed=JSON.parse(stored);
+      lang=parsed&&parsed.state&&parsed.state.lang?parsed.state.lang:null;
+    }
+    if(!lang){
+      // First visit — detect from browser/device language
+      var nav=navigator.language||navigator.languages&&navigator.languages[0]||'';
+      lang=nav.toLowerCase().startsWith('ar')?'ar':'en';
+      // Persist immediately so Zustand reads the correct value on hydration
+      localStorage.setItem(KEY,JSON.stringify({state:{lang:lang},version:0}));
+    }
+    var h=document.documentElement;
+    h.lang=lang;
+    h.dir=lang==='ar'?'rtl':'ltr';
+    h.style.fontFamily=lang==='ar'?"'Cairo',system-ui,sans-serif":"'Outfit',system-ui,sans-serif";
+  }catch(e){}
+})();`,
           }}
         />
       </head>
