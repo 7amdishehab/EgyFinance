@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
@@ -9,18 +9,7 @@ import { useMarketStore } from "@/store/marketStore";
 import { t } from "@/lib/i18n";
 import { LottieAI } from "@/components/lottie/index";
 import MessageBubble from "./MessageBubble";
-
-/** 4-pointed Gemini star — visible on dark popup header */
-function GeminiHeaderIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-      <path d="M12 2 L13.4 8.6 Q16 10 13.4 11.4 L12 18 L10.6 11.4 Q8 10 10.6 8.6Z" fill="#F0C865" />
-      <path d="M2 12 L8.6 10.6 Q10 8 11.4 10.6 L18 12 L11.4 13.4 Q10 16 8.6 13.4Z" fill="#F0C865" opacity="0.8" />
-      <path d="M20 4 L20.7 6.3 L23 7 L20.7 7.7 L20 10 L19.3 7.7 L17 7 L19.3 6.3Z" fill="#F0C865" opacity="0.55" />
-      <path d="M4 17 L4.5 18.5 L6 19 L4.5 19.5 L4 21 L3.5 19.5 L2 19 L3.5 18.5Z" fill="#F0C865" opacity="0.4" />
-    </svg>
-  );
-}
+import { GeminiIcon } from "./ChatButton";
 
 interface QuickAction {
   icon: React.ReactNode;
@@ -160,7 +149,7 @@ export default function ChatPopup() {
               border: "1px solid rgba(212,168,67,0.28)",
               display: "flex", alignItems: "center", justifyContent: "center",
             }}>
-              <GeminiHeaderIcon />
+              <GeminiIcon size={20} id="popup-header" />
             </div>
             <div>
               <div style={{ fontWeight: 700, fontSize: 14, color: "var(--text-1)", lineHeight: 1.2 }}>EgyFinance AI</div>
