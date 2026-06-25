@@ -94,21 +94,23 @@ export default function HeroSection() {
         paddingBottom: 60,
       }}
     >
-      {/* ── Background: grid + orbs ────────────────────── */}
+      {/* ── Background: grid + diagonal + orbs ────────────── */}
       <div
         aria-hidden
         style={{
           position: "absolute",
           inset: 0,
           backgroundImage: `
-            linear-gradient(rgba(212,168,67,0.035) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(212,168,67,0.035) 1px, transparent 1px)
+            linear-gradient(rgba(212,168,67,0.065) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(212,168,67,0.065) 1px, transparent 1px),
+            linear-gradient(45deg, rgba(212,168,67,0.022) 1px, transparent 1px),
+            linear-gradient(-45deg, rgba(212,168,67,0.022) 1px, transparent 1px)
           `,
-          backgroundSize: "60px 60px",
+          backgroundSize: "60px 60px, 60px 60px, 60px 60px, 60px 60px",
           maskImage:
-            "radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%)",
+            "radial-gradient(ellipse 90% 85% at 50% 45%, black 20%, rgba(0,0,0,0.6) 60%, transparent 100%)",
           WebkitMaskImage:
-            "radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%)",
+            "radial-gradient(ellipse 90% 85% at 50% 45%, black 20%, rgba(0,0,0,0.6) 60%, transparent 100%)",
           pointerEvents: "none",
           zIndex: 0,
         }}
