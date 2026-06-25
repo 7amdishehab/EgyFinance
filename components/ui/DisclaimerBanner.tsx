@@ -13,6 +13,7 @@ export default function DisclaimerBanner() {
 
   return (
     <div
+      className="disclaimer-banner"
       style={{
         background: "rgba(212,168,67,0.08)",
         border: "1px solid rgba(212,168,67,0.2)",

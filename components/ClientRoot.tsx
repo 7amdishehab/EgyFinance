@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useLangStore } from "@/store/langStore";
 
 export default function ClientRoot({
@@ -9,23 +9,44 @@ export default function ClientRoot({
   children: React.ReactNode;
 }) {
   const { lang } = useLangStore();
+  const isRTL = lang === "ar";
+  const prevLang = useRef(lang);
+  const [fading, setFading] = useState(false);
 
   useLayoutEffect(() => {
     const html = document.documentElement;
-    html.dir = lang === "ar" ? "rtl" : "ltr";
-    html.lang = lang;
-    html.style.fontFamily =
+    const newDir = lang === "ar" ? "rtl" : "ltr";
+    const newFont =
       lang === "ar"
         ? "'Cairo', system-ui, sans-serif"
         : "'Outfit', system-ui, sans-serif";
+
+    if (prevLang.current !== lang) {
+      // Micro-fade on lang switch to prevent jarring reflow flash
+      setFading(true);
+      const t = setTimeout(() => {
+        html.dir = newDir;
+        html.lang = lang;
+        html.style.fontFamily = newFont;
+        setFading(false);
+        prevLang.current = lang;
+      }, 80);
+      return () => clearTimeout(t);
+    } else {
+      html.dir = newDir;
+      html.lang = lang;
+      html.style.fontFamily = newFont;
+    }
   }, [lang]);
 
   return (
     <div
-      dir={lang === "ar" ? "rtl" : "ltr"}
+      dir={isRTL ? "rtl" : "ltr"}
       style={{
-        fontFamily:
-          lang === "ar" ? "'Cairo',sans-serif" : "'Outfit',sans-serif",
+        fontFamily: isRTL ? "'Cairo',sans-serif" : "'Outfit',sans-serif",
+        opacity: fading ? 0 : 1,
+        transition: fading ? "none" : "opacity 0.12s ease",
+        minHeight: "100vh",
       }}
     >
       {children}

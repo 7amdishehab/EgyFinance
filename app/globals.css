@@ -505,3 +505,101 @@ a {
     padding: 40px 0;
   }
 }
+
+/* ── Footer Responsive ── */
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 32px;
+  align-items: start;
+  margin-bottom: 40px;
+}
+@media (max-width: 640px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .footer-divider {
+    display: none !important;
+  }
+  .footer-brand {
+    align-items: flex-start !important;
+  }
+  .footer-dev {
+    align-items: flex-start !important;
+  }
+}
+
+/* ── SectionHeader Mobile ── */
+@media (max-width: 640px) {
+  .section-header-wrap {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+  [dir="rtl"] .section-header-wrap {
+    align-items: flex-end !important;
+  }
+}
+
+/* ── Smooth scroll sections ── */
+section[id] {
+  scroll-margin-top: 110px;
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .ticker-scroll,
+  .ticker-track {
+    animation: none !important;
+  }
+  .mesh-bg::before,
+  .mesh-bg::after {
+    animation: none !important;
+  }
+}
+
+/* ── Glass card improved hover ── */
+.glass {
+  will-change: transform;
+}
+.glass:hover {
+  border-color: var(--border-2);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(212, 168, 67, 0.06);
+}
+
+/* ── Language switch button transition ── */
+.lang-btn {
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.lang-btn:hover {
+  transform: translateY(-1px);
+}
+.lang-btn:active {
+  transform: translateY(0);
+}
+
+/* ── DisclaimerBanner mobile ── */
+@media (max-width: 640px) {
+  .disclaimer-banner {
+    margin: 12px 0 !important;
+    padding: 10px 14px !important;
+    border-radius: var(--r-sm) !important;
+  }
+}
+
+/* ── PWA install prompt z-fix on iOS ── */
+@supports (-webkit-touch-callout: none) {
+  .pwa-prompt {
+    padding-bottom: max(20px, env(safe-area-inset-bottom, 20px));
+  }
+}
+

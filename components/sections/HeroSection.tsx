@@ -113,11 +113,9 @@ export default function HeroSection() {
           zIndex: 0,
         }}
       />
-      {/* Orb 1 — top-right gold */}
-      <motion.div
+      {/* Orb 1 — top-right gold (CSS animation — lighter than framer-motion) */}
+      <div
         aria-hidden
-        animate={{ y: [0, -30, 0] }}
-        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
         style={{
           position: "absolute",
           top: "10%",
@@ -129,18 +127,12 @@ export default function HeroSection() {
           filter: "blur(120px)",
           pointerEvents: "none",
           zIndex: 0,
+          animation: "heroOrb1 12s ease-in-out infinite alternate",
         }}
       />
       {/* Orb 2 — bottom-left blue */}
-      <motion.div
+      <div
         aria-hidden
-        animate={{ y: [0, 30, 0] }}
-        transition={{
-          duration: 14,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 3,
-        }}
         style={{
           position: "absolute",
           bottom: "15%",
@@ -152,18 +144,13 @@ export default function HeroSection() {
           filter: "blur(120px)",
           pointerEvents: "none",
           zIndex: 0,
+          animation: "heroOrb2 14s ease-in-out infinite alternate",
+          animationDelay: "3s",
         }}
       />
       {/* Orb 3 — center-right purple */}
-      <motion.div
+      <div
         aria-hidden
-        animate={{ y: [0, -20, 0] }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 6,
-        }}
         style={{
           position: "absolute",
           top: "40%",
@@ -175,6 +162,8 @@ export default function HeroSection() {
           filter: "blur(120px)",
           pointerEvents: "none",
           zIndex: 0,
+          animation: "heroOrb1 10s ease-in-out infinite alternate",
+          animationDelay: "6s",
         }}
       />
 
@@ -299,9 +288,10 @@ export default function HeroSection() {
           {/* Card 1 — Gold 21K */}
           <motion.div
             initial={{ opacity: 0, y: 32 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-5%" }}
             transition={{
-              delay: 0.8,
+              delay: 0.1,
               duration: 0.55,
               ease: [0.22, 1, 0.36, 1],
             }}
@@ -370,9 +360,10 @@ export default function HeroSection() {
           {/* Card 2 — USD/EGP */}
           <motion.div
             initial={{ opacity: 0, y: 32 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-5%" }}
             transition={{
-              delay: 0.9,
+              delay: 0.2,
               duration: 0.55,
               ease: [0.22, 1, 0.36, 1],
             }}
@@ -444,9 +435,10 @@ export default function HeroSection() {
           {/* Card 3 — Market Mood */}
           <motion.div
             initial={{ opacity: 0, y: 32 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-5%" }}
             transition={{
-              delay: 1.0,
+              delay: 0.3,
               duration: 0.55,
               ease: [0.22, 1, 0.36, 1],
             }}
@@ -585,6 +577,14 @@ export default function HeroSection() {
         @keyframes pulse-hero {
           0%,100% { opacity:1; transform:scale(1); }
           50%      { opacity:0.5; transform:scale(0.85); }
+        }
+        @keyframes heroOrb1 {
+          from { transform: translateY(0px); }
+          to   { transform: translateY(-30px); }
+        }
+        @keyframes heroOrb2 {
+          from { transform: translateY(0px); }
+          to   { transform: translateY(30px); }
         }
         @media (max-width: 640px) {
           .hero-cards { grid-template-columns: 1fr !important; }

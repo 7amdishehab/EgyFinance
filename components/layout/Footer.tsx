@@ -19,16 +19,9 @@ export default function Footer() {
       }}
     >
       <div className="container">
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr auto 1fr",
-            gap: 32,
-            alignItems: "start",
-            marginBottom: 40,
-          }}
-        >
+        <div className="footer-grid">
           <div
+            className="footer-brand"
             style={{
               display: "flex",
               flexDirection: "column",
@@ -82,6 +75,7 @@ export default function Footer() {
           </div>
 
           <div
+            className="footer-divider"
             style={{
               width: 1,
               background: "var(--border-1)",
@@ -90,6 +84,7 @@ export default function Footer() {
           />
 
           <div
+            className="footer-dev"
             style={{
               display: "flex",
               flexDirection: "column",
@@ -123,15 +118,17 @@ export default function Footer() {
                 color: "var(--gold)",
                 fontWeight: 600,
                 fontSize: 14,
-                transition: "background 0.2s",
+                transition: "background 0.2s, transform 0.15s",
                 textDecoration: "none",
               }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.background = "rgba(212,168,67,0.18)")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.background = "var(--gold-dim)")
-              }
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLAnchorElement).style.background = "rgba(212,168,67,0.18)";
+                (e.currentTarget as HTMLAnchorElement).style.transform = "translateY(-1px)";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLAnchorElement).style.background = "var(--gold-dim)";
+                (e.currentTarget as HTMLAnchorElement).style.transform = "translateY(0)";
+              }}
             >
               <Heart size={14} />
               Hamdi Shehab

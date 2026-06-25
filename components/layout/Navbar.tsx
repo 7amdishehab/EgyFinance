@@ -180,20 +180,22 @@ export default function Navbar() {
         >
           <button
             onClick={() => setLang(isAr ? "en" : "ar")}
+            className="lang-btn"
+            aria-label={isAr ? "Switch to English" : "التبديل للعربية"}
             style={{
               background: "rgba(212,168,67,0.08)",
               border: "1px solid rgba(212,168,67,0.25)",
               borderRadius: "var(--r-xs)",
-              padding: "5px 12px",
+              padding: "5px 14px",
               cursor: "pointer",
               fontSize: 12,
-              fontWeight: 600,
+              fontWeight: 700,
               color: "var(--gold)",
               fontFamily: "'Outfit',sans-serif",
               display: "flex",
               alignItems: "center",
               gap: 6,
-              transition: "background 0.2s",
+              letterSpacing: "0.02em",
             }}
           >
             {isAr ? "EN" : "عربي"}
@@ -259,6 +261,8 @@ export default function Navbar() {
               justifyContent: "center",
               gap: 8,
               direction: isAr ? "rtl" : "ltr",
+              overflowY: "auto",
+              paddingBlock: 32,
             }}
           >
             {NAV_LINKS.map((link, i) => (

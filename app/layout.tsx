@@ -40,6 +40,12 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="EgyFinance" />
         <link rel="apple-touch-icon" href="/assets/logo.png" />
+        {/* Anti-flash: set lang/dir/font BEFORE first paint from persisted preference */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=localStorage.getItem('egyfinance-lang');var d=s?JSON.parse(s):null;var lang=d&&d.state&&d.state.lang?d.state.lang:'ar';var h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';h.style.fontFamily=lang==='ar'?"'Cairo',system-ui,sans-serif":"'Outfit',system-ui,sans-serif";}catch(e){}})();`,
+          }}
+        />
       </head>
       <body suppressHydrationWarning>{children}</body>
     </html>

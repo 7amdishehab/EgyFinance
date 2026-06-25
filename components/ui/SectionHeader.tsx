@@ -24,6 +24,7 @@ export default function SectionHeader({
 
   return (
     <div
+      className="section-header-wrap"
       style={{
         width: "100%",
         marginBottom: 48,
