@@ -8,6 +8,8 @@ export default function Footer() {
   const { lang } = useLangStore();
   const isAr = lang === "ar";
   const year = new Date().getFullYear();
+  const developerLabel = isAr ? "تطوير" : "Developed by";
+  const developerName = isAr ? "حمدي شهاب" : "Hamdi Shehab";
 
   return (
     <footer
@@ -16,7 +18,7 @@ export default function Footer() {
     >
       <div className="container">
         <div className="footer-grid">
-          <div className="footer-brand flex flex-col gap-3 items-start">
+          <div className={`footer-brand flex flex-col gap-3 items-start ${isAr ? "text-right" : "text-left"}`}>
             <div className="flex items-center">
               <Image
                 src="/assets/logo.png"
@@ -30,7 +32,7 @@ export default function Footer() {
               />
             </div>
             <p
-              className={`max-w-60 text-[13px] leading-7 text-(--text-3) ${isAr ? "text-right font-ar" : "text-left font-display"}`}
+              className={`max-w-60 text-[13px] leading-7 text-(--text-3) ${isAr ? "font-ar" : "font-display"}`}
             >
               {isAr
                 ? "منصة متكاملة لتتبع الأسواق المالية المصرية في الوقت الفعلي"
@@ -40,21 +42,15 @@ export default function Footer() {
 
           <div className="footer-divider w-px self-stretch bg-(--border-1) max-sm:hidden" />
 
-          <div className="footer-dev flex flex-col gap-2.5 items-end">
-            <p
-              className={`text-xs text-(--text-3) ${isAr ? "text-right font-ar" : "text-left font-display"}`}
-            >
-              {isAr ? "تطوير" : "Developed by"}
-            </p>
-
+          <div className={`footer-dev flex flex-col gap-2.5 items-start ${isAr ? "text-right" : "text-left"}`}>
             <a
               href="https://www.hamdishehab.dev/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 rounded-(--r-sm) border border-(--border-gold) bg-(--gold-dim) px-4 py-2 text-sm font-semibold text-(--gold) transition hover:-translate-y-0.5 hover:bg-[rgba(212,168,67,0.18)]"
+              className={`inline-flex items-center gap-1.5 rounded-(--r-sm) border border-(--border-gold) bg-(--gold-dim) px-4 py-2 text-sm font-semibold text-(--gold) transition hover:-translate-y-0.5 hover:bg-[rgba(212,168,67,0.18)] ${isAr ? "flex-row-reverse font-ar" : "flex-row font-display"}`}
             >
               <Heart size={14} />
-              Hamdi Shehab
+              <span dir={isAr ? "rtl" : "ltr"}>{developerLabel} {developerName}</span>
               <ExternalLink size={12} className="opacity-60" />
             </a>
           </div>
@@ -62,7 +58,7 @@ export default function Footer() {
 
         <div className="mb-8 rounded-(--r-sm) border border-[rgba(212,168,67,0.12)] bg-[rgba(212,168,67,0.05)] px-5 py-4">
           <p
-            className={`m-0 text-xs leading-7 text-(--text-3) ${isAr ? "text-right font-ar" : "text-left font-display"}`}
+            className={`m-0 text-xs leading-7 text-(--text-3) ${isAr ? "font-ar" : "font-display"}`}
           >
             {isAr
               ? "⚠️ إخلاء مسؤولية: البيانات المعروضة تقريبية ومن مصادر مجانية. لا تُستخدم لأغراض استثمارية. يُنصح بالتحقق من مصادر رسمية."
@@ -71,9 +67,9 @@ export default function Footer() {
         </div>
 
         <div
-          className={`flex flex-wrap items-center justify-between gap-3 border-t border-(--border-1) pt-5 ${isAr ? "flex-row-reverse" : "flex-row"}`}
+          className={`flex flex-wrap items-center justify-between gap-3 border-t border-(--border-1) pt-5 ${isAr ? "flex-row-reverse max-sm:text-right" : "flex-row max-sm:text-left"}`}
         >
-          <p className="m-0 text-xs text-(--text-3)">
+          <p className={`m-0 text-xs text-(--text-3) ${isAr ? "font-ar" : "font-display"}`}>
             © {year} EgyFinance.{" "}
             {isAr ? "جميع الحقوق محفوظة" : "All rights reserved"}.
           </p>
