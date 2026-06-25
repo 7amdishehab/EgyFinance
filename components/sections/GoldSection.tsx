@@ -118,7 +118,7 @@ export default function GoldSection() {
   const silverGram = silverData?.pricePerGram ?? null;
   const changePercent = goldData?.changePercent ?? 0;
   const hasGoldData = Boolean(
-    grams?.k24 || grams?.k21 || grams?.k18 || grams?.k14,
+    grams?.k24 || grams?.k22 || grams?.k21 || grams?.k18 || grams?.k14,
   );
   const hasSilverData = silverData != null;
 
@@ -130,6 +130,28 @@ export default function GoldSection() {
   const silverGoldRatio =
     silverGram && grams?.k21 ? (silverGram / grams.k21).toFixed(4) : null;
 
+  // Chart data — must be computed as a hook at top level (not inside JSX)
+  const chartData = useMemo(() => {
+    const latest = grams?.k21 ?? null;
+    const baseDate = goldData?.timestamp
+      ? new Date(goldData.timestamp)
+      : new Date();
+    if (latest) {
+      const points: { time: string; price: number }[] = [];
+      const count = 12;
+      for (let i = count - 1; i >= 0; i--) {
+        const d = new Date(baseDate.getTime() - i * 5 * 60 * 1000);
+        const time = d.toLocaleTimeString(
+          lang === "ar" ? "ar-EG" : "en-US",
+          { hour: "2-digit", minute: "2-digit" },
+        );
+        points.push({ time, price: latest });
+      }
+      return points;
+    }
+    return goldMockData;
+  }, [goldData, grams, lang]);
+
   const KARATS: Array<{
     key: keyof GoldGrams;
     labelKey: string;
@@ -137,6 +159,7 @@ export default function GoldSection() {
     highlight?: boolean;
   }> = [
     { key: "k24", labelKey: "gold.k24", karat: "24K" },
+    { key: "k22", labelKey: "gold.k22", karat: "22K" },
     { key: "k21", labelKey: "gold.k21", karat: "21K", highlight: true },
     { key: "k18", labelKey: "gold.k18", karat: "18K" },
     { key: "k14", labelKey: "gold.k14", karat: "14K" },
@@ -169,7 +192,7 @@ export default function GoldSection() {
           viewport={{ once: true, amount: 0.1 }}
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
+            gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
             gap: 16,
             marginBottom: 20,
           }}
@@ -346,26 +369,7 @@ export default function GoldSection() {
             {t(lang, "gold.chartTitle")}
           </div>
           <PriceChart
-            data={useMemo(() => {
-              const latest = grams?.k21 ?? null;
-              const baseDate = goldData?.timestamp
-                ? new Date(goldData.timestamp)
-                : new Date();
-              if (latest) {
-                const points: { time: string; price: number }[] = [];
-                const count = 12;
-                for (let i = count - 1; i >= 0; i--) {
-                  const d = new Date(baseDate.getTime() - i * 5 * 60 * 1000);
-                  const time = d.toLocaleTimeString(
-                    lang === "ar" ? "ar-EG" : "en-US",
-                    { hour: "2-digit", minute: "2-digit" },
-                  );
-                  points.push({ time, price: latest });
-                }
-                return points;
-              }
-              return goldMockData;
-            }, [goldData, grams, lang])}
+            data={chartData}
             color="var(--gold)"
             height={260}
             showAxis
@@ -469,15 +473,11 @@ export default function GoldSection() {
       </div>
 
       <style>{`
-        @media (max-width: 900px) {
-          .karat-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
-        @media (max-width: 520px) {
-          .karat-grid { grid-template-columns: 1fr !important; }
-          .gold-info-grid { grid-template-columns: 1fr !important; }
-        }
         @media (max-width: 768px) {
           .gold-info-grid { grid-template-columns: repeat(2, 1fr) !important; }
+        }
+        @media (max-width: 520px) {
+          .gold-info-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
     </section>

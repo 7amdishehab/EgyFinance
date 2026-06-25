@@ -37,11 +37,13 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const { GoogleGenerativeAI } = await import("@google/generative-ai");
-    const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? "");
-    const m = ai.getGenerativeModel({ model: "gemini-2.0-flash" });
-    const res = await m.generateContent("Reply with: OK");
-    results.gemini = { ok: true, response: res.response.text().trim() };
+    const { GoogleGenAI } = await import("@google/genai");
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY ?? "" });
+    const res = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: [{ role: "user", parts: [{ text: "Reply with: OK" }] }],
+    });
+    results.gemini = { ok: true, response: res.text?.trim() };
   } catch (e: unknown) {
     results.gemini = { ok: false, error: e instanceof Error ? e.message : "Unknown error" };
   }

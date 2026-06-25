@@ -1,4 +1,4 @@
-export interface GoldGrams { k24: number; k21: number; k18: number; k14: number; }
+export interface GoldGrams { k24: number; k22: number; k21: number; k18: number; k14: number; }
 
 export interface GoldData {
   pricePerOunce: number;
@@ -19,6 +19,8 @@ export interface SilverData {
   change: number;
   changePercent: number;
   timestamp: string;
+  source?: string;
+  spread?: { gram: { sell: number; buy: number } };
 }
 
 export interface CurrencyRate {

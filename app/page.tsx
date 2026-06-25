@@ -16,6 +16,7 @@ import MarketsSection from "@/components/sections/MarketsSection";
 import NewsSection from "@/components/sections/NewsSection";
 import ChatButton from "@/components/chat/ChatButton";
 import ChatPopup from "@/components/chat/ChatPopup";
+import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
 
 export default function Page() {
   useMarketData();
@@ -52,6 +53,7 @@ export default function Page() {
         <Footer />
         <AnimatePresence>{isOpen && <ChatPopup />}</AnimatePresence>
         <ChatButton />
+        <PWAInstallPrompt />
       </div>
     </ClientRoot>
   );

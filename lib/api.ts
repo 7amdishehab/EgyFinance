@@ -1,6 +1,7 @@
 import type {
   CurrencyData,
   GoldData,
+  SilverData,
   NewsItem,
   StockData,
 } from "@/types/market";
@@ -11,7 +12,7 @@ type ApiError = {
 
 export type MetalsData = {
   gold: GoldData;
-  silver: GoldData;
+  silver: SilverData;
 };
 
 async function fetchJson<T>(url: string): Promise<T> {

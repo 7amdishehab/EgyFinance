@@ -34,7 +34,14 @@ export default function SectionHeader({
         flexDirection,
       }}
     >
-      <div style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div
+        style={{
+          flexShrink: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         {icon}
       </div>
       <div style={{ textAlign: isAr ? "right" : "left" }}>

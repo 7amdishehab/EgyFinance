@@ -6,10 +6,16 @@ export const metadata: Metadata = {
   description:
     "منصة متكاملة لتتبع أسعار الذهب والعملات والأسواق المالية في مصر لحظة بلحظة — Powered by Gemini AI",
   keywords: ["ذهب", "عملات", "مصر", "gold", "egypt", "currency", "finance"],
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "EgyFinance",
+  },
   icons: {
     icon: "/assets/favicon.ico",
     shortcut: "/assets/favicon.ico",
-    apple: "/assets/favicon.ico",
+    apple: "/assets/logo.png",
   },
 };
 
@@ -28,6 +34,12 @@ export default function RootLayout({
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/assets/favicon.ico" />
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="EgyFinance" />
+        <link rel="apple-touch-icon" href="/assets/logo.png" />
       </head>
       <body suppressHydrationWarning>{children}</body>
     </html>

@@ -35,6 +35,7 @@ export const translations = {
     },
     gold: {
       k24: "عيار ٢٤",
+      k22: "عيار ٢٢",
       k21: "عيار ٢١",
       k18: "عيار ١٨",
       k14: "عيار ١٤",
@@ -134,6 +135,7 @@ export const translations = {
     },
     gold: {
       k24: "24 Karat",
+      k22: "22 Karat",
       k21: "21 Karat",
       k18: "18 Karat",
       k14: "14 Karat",

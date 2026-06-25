@@ -6,10 +6,10 @@
   "framework": "nextjs",
   "regions": ["cdg1"],
   "env": {
-    "NEXT_PUBLIC_GOLD_API_KEY": "@financetrack-gold-api-key",
-    "NEXT_PUBLIC_EXCHANGE_RATE_API_KEY": "@financetrack-exchange-rate-api-key",
-    "NEXT_PUBLIC_GEMINI_API_KEY": "@financetrack-gemini-api-key",
-    "NEXT_PUBLIC_ALPHA_VANTAGE_KEY": "@financetrack-alpha-vantage-key"
+    "GEMINI_API_KEY": "@egyfinance-gemini-api-key",
+    "NEXT_PUBLIC_EXCHANGE_RATE_API_KEY": "@egyfinance-exchange-rate-api-key",
+    "NEXT_PUBLIC_ALPHA_VANTAGE_KEY": "@egyfinance-alpha-vantage-key",
+    "NEXT_PUBLIC_GNEWS_API_KEY": "@egyfinance-gnews-api-key"
   },
   "headers": [
     {
