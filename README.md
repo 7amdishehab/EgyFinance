@@ -16,17 +16,16 @@
 
 ## 🌟 Features · المميزات
 
-| Feature | Description |
-|---------|-------------|
-| 📊 **Live Market Data** | Real-time gold, silver, crypto, and currency rates |
+| Feature                         | Description                                           |
+| ------------------------------- | ----------------------------------------------------- |
+| 📊 **Live Market Data**         | Real-time gold, silver, and currency rates            |
 | 💛 **Gold & Silver (EGP/gram)** | XAU & XAG prices converted to Egyptian Pound per gram |
-| 💱 **Currency Rates** | USD, EUR, GBP, SAR, AED, KWD vs Egyptian Pound |
-| 🪙 **Crypto Markets** | BTC, ETH, BNB, XRP, SOL with sparkline charts |
-| 📈 **US Equities** | SPY, QQQ, DIA (S&P 500, Nasdaq, Dow Jones) |
-| 🤖 **AI Analysis** | Gemini-powered Arabic/English market summaries |
-| ⚡ **Live Ticker** | Scrolling real-time price ticker |
-| 🎨 **Dark Terminal UI** | Egyptian gold accent, teal/red status colours |
-| 📱 **Responsive** | Mobile, tablet, and desktop layouts |
+| 💱 **Currency Rates**           | USD, EUR, GBP, SAR, AED, KWD vs Egyptian Pound        |
+| 📈 **US Equities**              | SPY, QQQ, DIA (S&P 500, Nasdaq, Dow Jones)            |
+| 🤖 **AI Analysis**              | Gemini-powered Arabic/English market summaries        |
+| ⚡ **Live Ticker**              | Scrolling real-time price ticker                      |
+| 🎨 **Dark Terminal UI**         | Egyptian gold accent, teal/red status colours         |
+| 📱 **Responsive**               | Mobile, tablet, and desktop layouts                   |
 
 ---
 
@@ -97,7 +96,6 @@ financetrack-eg/
 │   ├── api/
 │   │   ├── gold/route.ts          # XAU & XAG prices (GoldAPI)
 │   │   ├── currency/route.ts      # Forex rates (ExchangeRate-API)
-│   │   ├── crypto/route.ts        # Crypto prices (CoinGecko)
 │   │   ├── stocks/route.ts        # US equities (Alpha Vantage)
 │   │   ├── ai-summary/route.ts    # AI analysis (Google Gemini)
 │   │   └── news/route.ts          # Market news
@@ -109,7 +107,6 @@ financetrack-eg/
 │   ├── cards/
 │   │   ├── GoldCard.tsx           # Precious metals with 30-day chart
 │   │   ├── CurrencyCard.tsx       # Exchange rates with hero USD row
-│   │   ├── CryptoCard.tsx         # 5-coin list with MiniSparklines
 │   │   ├── StockCard.tsx          # SPY/QQQ/DIA with hover bar
 │   │   └── AISummaryCard.tsx      # Typewriter AI analysis card
 │   ├── charts/
@@ -141,29 +138,28 @@ financetrack-eg/
 
 ## 🛠️ Tech Stack · التقنيات المستخدمة
 
-| Category | Technology |
-|----------|-----------|
-| Framework | [Next.js 16](https://nextjs.org/) (App Router) |
-| Language | [TypeScript 5](https://www.typescriptlang.org/) |
-| Styling | [Tailwind CSS v4](https://tailwindcss.com/) |
-| Animations | [Framer Motion](https://www.framer.com/motion/) |
-| Charts | [Recharts](https://recharts.org/) |
-| State | [Zustand](https://zustand-demo.pmnd.rs/) |
-| Data Fetching | [TanStack Query v5](https://tanstack.com/query) |
-| AI | [Google Gemini 1.5 Flash](https://deepmind.google/technologies/gemini/) |
-| Fonts | Space Mono + Plus Jakarta Sans (Google Fonts via `next/font`) |
+| Category      | Technology                                                              |
+| ------------- | ----------------------------------------------------------------------- |
+| Framework     | [Next.js 16](https://nextjs.org/) (App Router)                          |
+| Language      | [TypeScript 5](https://www.typescriptlang.org/)                         |
+| Styling       | [Tailwind CSS v4](https://tailwindcss.com/)                             |
+| Animations    | [Framer Motion](https://www.framer.com/motion/)                         |
+| Charts        | [Recharts](https://recharts.org/)                                       |
+| State         | [Zustand](https://zustand-demo.pmnd.rs/)                                |
+| Data Fetching | [TanStack Query v5](https://tanstack.com/query)                         |
+| AI            | [Google Gemini 1.5 Flash](https://deepmind.google/technologies/gemini/) |
+| Fonts         | Space Mono + Plus Jakarta Sans (Google Fonts via `next/font`)           |
 
 ---
 
 ## 📡 Data Sources · مصادر البيانات
 
-| Data | Provider | Free Tier |
-|------|----------|-----------|
-| Gold & Silver | [GoldAPI.io](https://goldapi.io) | ✅ 100 req/mo |
+| Data             | Provider                                             | Free Tier       |
+| ---------------- | ---------------------------------------------------- | --------------- |
+| Gold & Silver    | [GoldAPI.io](https://goldapi.io)                     | ✅ 100 req/mo   |
 | Forex / Currency | [ExchangeRate-API](https://www.exchangerate-api.com) | ✅ 1,500 req/mo |
-| Cryptocurrency | [CoinGecko](https://www.coingecko.com/en/api) | ✅ No key needed |
-| US Stocks | [Alpha Vantage](https://www.alphavantage.co) | ⚠️ 5 req/min |
-| AI Analysis | [Google Gemini](https://aistudio.google.com) | ✅ Free tier |
+| US Stocks        | [Alpha Vantage](https://www.alphavantage.co)         | ⚠️ 5 req/min    |
+| AI Analysis      | [Google Gemini](https://aistudio.google.com)         | ✅ Free tier    |
 
 ---
 
@@ -191,16 +187,16 @@ npm start       # serve on port 3000
 
 ## 🎨 Design System · نظام التصميم
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--bg-base` | `#0a0a0f` | Page background |
-| `--bg-card` | `#0f0f1a` | Card background |
-| `--bg-elevated` | `#14142a` | Hover / popover |
-| `--gold` | `#f0b429` | Egyptian gold accent |
-| `--up` | `#00d4aa` | Positive price change |
-| `--down` | `#ff4757` | Negative price change |
-| Font (UI) | Plus Jakarta Sans | Headers, labels, body text |
-| Font (Data) | Space Mono | Prices, numbers, ticker |
+| Token           | Value             | Usage                      |
+| --------------- | ----------------- | -------------------------- |
+| `--bg-base`     | `#0a0a0f`         | Page background            |
+| `--bg-card`     | `#0f0f1a`         | Card background            |
+| `--bg-elevated` | `#14142a`         | Hover / popover            |
+| `--gold`        | `#f0b429`         | Egyptian gold accent       |
+| `--up`          | `#00d4aa`         | Positive price change      |
+| `--down`        | `#ff4757`         | Negative price change      |
+| Font (UI)       | Plus Jakarta Sans | Headers, labels, body text |
+| Font (Data)     | Space Mono        | Prices, numbers, ticker    |
 
 ---
 
