@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useMarketStore } from "@/store/marketStore";
 import { useLangStore } from "@/store/langStore";
 import { t } from "@/lib/i18n";
@@ -15,6 +15,41 @@ import { LottieGoldCoin, LottieSilverCoin } from "@/components/lottie/index";
 import { goldMockData } from "@/lib/mockData";
 import { fadeUp, stagger } from "@/lib/animations";
 import type { GoldGrams } from "@/types/market";
+
+/* ── Gold history hook ── */
+interface HistoryPoint { time: string; price: number; }
+
+function useGoldHistory() {
+  const [history, setHistory] = useState<HistoryPoint[] | null>(null);
+  const [changePercent30d, setChangePercent30d] = useState<number>(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      try {
+        const res = await fetch("/api/gold/history");
+        if (!res.ok) throw new Error("history fetch failed");
+        const data = await res.json() as {
+          history: HistoryPoint[];
+          changePercent30d: number;
+        };
+        if (!cancelled && data.history?.length) {
+          setHistory(data.history);
+          setChangePercent30d(data.changePercent30d ?? 0);
+        }
+      } catch {
+        /* fall through — will use mockData */
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => { cancelled = true; };
+  }, []);
+
+  return { history, changePercent30d, loading };
+}
 
 /* ── Karat Card ── */
 interface KaratCardProps {
@@ -106,26 +141,9 @@ export default function GoldSection() {
   const silverGoldRatio =
     silverGram && grams?.k21 ? (silverGram / grams.k21).toFixed(4) : null;
 
-  const chartData = useMemo(() => {
-    const latest = grams?.k21 ?? null;
-    const baseDate = goldData?.timestamp
-      ? new Date(goldData.timestamp)
-      : new Date();
-    if (latest) {
-      const points: { time: string; price: number }[] = [];
-      const count = 12;
-      for (let i = count - 1; i >= 0; i--) {
-        const d = new Date(baseDate.getTime() - i * 5 * 60 * 1000);
-        const time = d.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-US", {
-          hour: "2-digit",
-          minute: "2-digit",
-        });
-        points.push({ time, price: latest });
-      }
-      return points;
-    }
-    return goldMockData;
-  }, [goldData, grams, lang]);
+  // Real 30-day historical chart data
+  const { history: realHistory, changePercent30d, loading: historyLoading } = useGoldHistory();
+  const chartData = realHistory ?? goldMockData;
 
   const KARATS: Array<{
     key: keyof GoldGrams;
@@ -279,16 +297,34 @@ export default function GoldSection() {
           viewport={{ once: true }}
           className="glass mb-5 min-h-[1px] min-w-0 p-6"
         >
-          <div className="mb-4 text-[13px] font-semibold text-[color:var(--text-2)]">
-            {t(lang, "gold.chartTitle")}
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div className="text-[13px] font-semibold text-[color:var(--text-2)]">
+              {t(lang, "gold.chartTitle")}
+            </div>
+            {!historyLoading && changePercent30d !== 0 && (
+              <span
+                className="text-[12px] font-semibold"
+                style={{ color: changePercent30d >= 0 ? "var(--green)" : "var(--red)" }}
+              >
+                {changePercent30d >= 0 ? "+" : ""}{changePercent30d}%
+                {" "}
+                <span className="font-normal text-[color:var(--text-3)]">
+                  {lang === "ar" ? "(30 يوم)" : "(30d)"}
+                </span>
+              </span>
+            )}
           </div>
-          <PriceChart
-            data={chartData}
-            color="var(--gold)"
-            height={260}
-            showAxis
-            gradientId="goldArea"
-          />
+          {historyLoading ? (
+            <SkeletonCard height={260} />
+          ) : (
+            <PriceChart
+              data={chartData}
+              color="var(--gold)"
+              height={260}
+              showAxis
+              gradientId="goldArea"
+            />
+          )}
         </motion.div>
 
         {/* ── ROW 4: Info Row (3 cards) ── */}
