@@ -30,7 +30,7 @@ export function parseMetalPage(html: string): Quote {
 interface YahooChart {
   chart?: {
     result?: Array<{
-      meta?: { regularMarketPrice?: number };
+      meta?: { regularMarketPrice?: number; regularMarketChangePercent?: number; chartPreviousClose?: number };
       timestamp?: number[];
       indicators?: { quote?: Array<{ close?: Array<number | null> }> };
     }> | null;
@@ -51,6 +51,16 @@ export function parseYahooDaily(json: unknown): DayPoint[] {
   const points = [...byDay].map(([date, price]) => ({ date, price })).sort((a, b) => a.date.localeCompare(b.date));
   if (points.length < 2) throw new Error("yahoo: empty chart");
   return points;
+}
+
+/** The latest value and its move on the day. Yahoo has no daily history for some indices, EGX 30 among them. */
+export function parseYahooQuote(json: unknown): { price: number; change1d: number } {
+  const meta = (json as YahooChart).chart?.result?.[0]?.meta;
+  const price = meta?.regularMarketPrice;
+  const before = meta?.chartPreviousClose;
+  const change = meta?.regularMarketChangePercent ?? (price && before ? (price / before - 1) * 100 : undefined);
+  if (!price || change === undefined) throw new Error("yahoo: empty quote");
+  return { price, change1d: Number(change.toFixed(2)) };
 }
 
 const tag = (xml: string, name: string) =>

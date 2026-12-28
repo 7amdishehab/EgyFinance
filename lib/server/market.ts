@@ -1,6 +1,6 @@
 import "server-only";
 import { combineDaily, dayChange, GRAMS_PER_OUNCE, karatQuotes, rangeChange } from "@/lib/market/math";
-import { latestNews, parseMetalPage, parseNewsFeed, parseYahooDaily, toNewsItem } from "@/lib/market/parse";
+import { latestNews, parseMetalPage, parseNewsFeed, parseYahooDaily, parseYahooQuote, toNewsItem } from "@/lib/market/parse";
 import { firstOf, getJson, getText, withLastGood } from "@/lib/server/http";
 import {
   CURRENCIES,
@@ -22,12 +22,14 @@ const MINUTE = 60;
 /** Keys belong on the server. The old NEXT_PUBLIC_ names still work so a deploy does not break. */
 const key = (name: string) => process.env[name] || process.env[`NEXT_PUBLIC_${name}`] || "";
 
-const yahoo = (symbol: string, revalidate = 10 * MINUTE): Promise<DayPoint[]> =>
+const yahooChart = <T>(symbol: string, read: (json: unknown) => T, revalidate = 10 * MINUTE): Promise<T> =>
   firstOf(`yahoo ${symbol}`, ["query1", "query2"].map((host) => async () =>
-    parseYahooDaily(
+    read(
       await getJson(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1mo`, revalidate),
     ),
   ));
+
+const yahoo = (symbol: string, revalidate?: number): Promise<DayPoint[]> => yahooChart(symbol, parseYahooDaily, revalidate);
 
 /* ── Currencies ─────────────────────────────────────────────── */
 
@@ -128,10 +130,16 @@ const INDICES = [
 export const loadIndices = () =>
   withLastGood<IndicesData>("indices", async () => {
     const results = await Promise.allSettled(
-      INDICES.map(async (index): Promise<MarketIndex> => {
-        const points = await yahoo(index.symbol);
-        return { ...index, price: points.at(-1)!.price, change1d: dayChange(points), points };
-      }),
+      INDICES.map((index) =>
+        yahooChart(index.symbol, (json): MarketIndex => {
+          try {
+            const points = parseYahooDaily(json);
+            return { ...index, price: points.at(-1)!.price, change1d: dayChange(points), points };
+          } catch {
+            return { ...index, ...parseYahooQuote(json), points: [] };
+          }
+        }),
+      ),
     );
     const indices = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
     if (!indices.length) throw new Error("indices: no source answered");

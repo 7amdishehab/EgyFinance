@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { changePercent, clock, combineDaily, convert, dayChange, goldValue, karatQuotes, usSession } from "../lib/market/math.ts";
-import { decodeText, latestNews, parseMetalPage, parseNewsFeed, parseYahooDaily } from "../lib/market/parse.ts";
+import { decodeText, latestNews, parseMetalPage, parseNewsFeed, parseYahooDaily, parseYahooQuote } from "../lib/market/parse.ts";
 import { braid } from "../lib/market/braid.ts";
 
 const k24 = { price: 2400, buy: 2424, sell: 2376 };
@@ -60,6 +60,13 @@ test("yahoo chart: one point per day, gaps skipped", () => {
   const json = { chart: { result: [{ timestamp: [day(1), day(2), day(3), day(3) + 3600], indicators: { quote: [{ close: [10, null, 12, 13] }] } }] } };
   assert.deepEqual(parseYahooDaily(json), [{ date: "2026-01-01", price: 10 }, { date: "2026-01-03", price: 13 }]);
   assert.throws(() => parseYahooDaily({ chart: { result: null } }));
+});
+
+test("yahoo quote: used when an index has no daily history", () => {
+  const quote = (meta: object) => ({ chart: { result: [{ meta }] } });
+  assert.deepEqual(parseYahooQuote(quote({ regularMarketPrice: 50669.4, regularMarketChangePercent: -0.093 })), { price: 50669.4, change1d: -0.09 });
+  assert.deepEqual(parseYahooQuote(quote({ regularMarketPrice: 110, chartPreviousClose: 100 })), { price: 110, change1d: 10 });
+  assert.throws(() => parseYahooQuote(quote({})));
 });
 
 test("news feed: publisher removed, bad links dropped, newest first, no repeats", () => {
