@@ -1,84 +1,89 @@
-export interface GoldGrams { k24: number; k22: number; k21: number; k18: number; k14: number; }
+export type Lang = "ar" | "en";
 
-export interface GoldData {
-  pricePerOunce: number;
-  pricePerGram: GoldGrams;
-  pricePerGramUSD: GoldGrams;
-  priceUSD?: number;
-  change: number;
-  changePercent: number;
-  currency: string;
-  timestamp: string;
+export const KARATS = [24, 22, 21, 18, 14] as const;
+export type Karat = (typeof KARATS)[number];
+
+export const CURRENCIES = ["USD", "EUR", "GBP", "SAR", "AED", "KWD", "TRY", "CNY", "JPY"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+export type CurrencyOrEgp = Currency | "EGP";
+
+/** One price. `buy` is what you pay, `sell` is what you get. Null when the source gives only a mid price. */
+export interface Quote {
+  price: number;
+  buy: number | null;
+  sell: number | null;
+}
+
+export interface DayPoint {
+  /** YYYY-MM-DD */
+  date: string;
+  price: number;
+}
+
+/** Every answer says when it was fetched and whether it is an older copy kept after a failed refresh. */
+export interface Freshness {
+  asOf: string;
+  stale: boolean;
   source: string;
 }
 
-export interface SilverData {
-  pricePerOunce: number;
-  pricePerGram: number;
-  priceUSD?: number;
-  change: number;
-  changePercent: number;
-  timestamp: string;
-  source?: string;
-  spread?: { gram: { sell: number; buy: number } };
+export interface MetalsData extends Freshness {
+  /** EGP per gram */
+  karats: Record<Karat, Quote>;
+  /** EGP per gram */
+  silver: Quote;
+  ounceEgp: number;
+  ounceUsd: number;
 }
 
-export interface CurrencyRate {
-  code: string;
-  nameAr: string;
-  nameEn: string;
-  flag: string;
-  rateVsEGP: number;
-  changePercent: number;
+export interface GoldHistory extends Freshness {
+  /** 24K, EGP per gram. Other karats are this times karat / 24. */
+  points: DayPoint[];
+  change1d: number;
+  change30d: number;
 }
 
-export interface CurrencyData {
-  rates: Record<string, number>;
-  egpRates: Record<string, number>;
-  changes: Record<string, number>;
-  meta?: Record<string, { nameAr: string; nameEn: string; flag: string }>;
-  timestamp: string;
+export interface CurrencyData extends Freshness {
+  /** EGP for one unit of each currency */
+  rates: Record<Currency, number>;
 }
 
-export interface StockData {
+export interface CurrencyHistory extends Freshness {
+  series: Partial<Record<Currency, DayPoint[]>>;
+}
+
+export interface MarketIndex {
   symbol: string;
-  nameEn: string;
   nameAr: string;
-  exchange: string;
+  nameEn: string;
   price: number;
-  change: number;
-  changePercent: number;
-  /** @deprecated use nameEn */
-  name?: string;
+  change1d: number;
+  points: DayPoint[];
+}
+
+export interface IndicesData extends Freshness {
+  indices: MarketIndex[];
 }
 
 export interface NewsItem {
   title: string;
-  description: string;
   url: string;
   source: string;
   publishedAt: string;
-  image: string | null;
 }
 
-export interface MarketSummary {
-  sentiment: "bullish" | "bearish" | "neutral";
-  sentimentAr: string;
-  headline: string;
-  headlineAr: string;
-  summaryAr: string;
-  summaryEn: string;
-  keyPointsAr: string[];
-  keyPointsEn: string[];
-  goldAnalysisAr: string;
-  currencyAnalysisAr: string;
-  recommendationAr: string;
+export interface NewsData extends Freshness {
+  items: NewsItem[];
+}
+
+export interface DailyReport {
+  summary: string;
+  points: string[];
 }
 
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  timestamp: Date;
-  type?: "text" | "report";
+  points?: string[];
 }

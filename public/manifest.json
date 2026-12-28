@@ -1,29 +1,44 @@
-﻿{
+{
   "name": "EgyFinance | اسعار الذهب والعملات",
   "short_name": "EgyFinance",
   "description": "منصة متكاملة لتتبع اسعار الذهب والعملات والاسواق المالية في مصر لحظة بلحظة",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B1120",
-  "theme_color": "#0B1120",
+  "background_color": "#10382f",
+  "theme_color": "#10382f",
   "orientation": "portrait-primary",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
     {
-      "src": "/assets/logo.png",
+      "src": "/assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/assets/logo.png",
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "categories": ["finance", "utilities"],
+  "categories": [
+    "finance",
+    "utilities"
+  ],
   "shortcuts": [
     {
       "name": "اسعار الذهب",

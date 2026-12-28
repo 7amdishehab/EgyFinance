@@ -1,34 +1,20 @@
 import { create } from "zustand";
 import type { ChatMessage } from "@/types/market";
 
-export type { ChatMessage };
-
 interface ChatStore {
-  isOpen:    boolean;
-  messages:  ChatMessage[];
-  isTyping:  boolean;
-  toggle:    () => void;
-  open:      () => void;
-  close:     () => void;
-  addMessage: (m: Omit<ChatMessage, "id" | "timestamp">) => void;
-  setTyping:  (v: boolean) => void;
-  clear:      () => void;
+  isOpen: boolean;
+  messages: ChatMessage[];
+  setOpen: (open: boolean) => void;
+  add: (message: Omit<ChatMessage, "id">) => void;
+  clear: () => void;
 }
 
+let next = 0;
+
 export const useChatStore = create<ChatStore>((set) => ({
-  isOpen:   false,
+  isOpen: false,
   messages: [],
-  isTyping: false,
-  toggle:   () => set((s) => ({ isOpen: !s.isOpen })),
-  open:     () => set({ isOpen: true }),
-  close:    () => set({ isOpen: false }),
-  addMessage: (m) =>
-    set((s) => ({
-      messages: [
-        ...s.messages,
-        { ...m, id: crypto.randomUUID(), timestamp: new Date() },
-      ],
-    })),
-  setTyping: (v) => set({ isTyping: v }),
-  clear:     () => set({ messages: [] }),
+  setOpen: (isOpen) => set({ isOpen }),
+  add: (message) => set((s) => ({ messages: [...s.messages, { ...message, id: String(next++) }] })),
+  clear: () => set({ messages: [] }),
 }));

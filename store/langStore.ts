@@ -1,23 +1,16 @@
-"use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-
-export type Lang = "ar" | "en";
+import type { Lang } from "@/types/market";
 
 interface LangStore {
   lang: Lang;
-  setLang: (l: Lang) => void;
+  setLang: (lang: Lang) => void;
 }
 
+/** Starts in Arabic on the server and in the first client render; the saved choice is read after that. */
 export const useLangStore = create<LangStore>()(
-  persist(
-    (set) => ({
-      lang: "ar", // Default for SSR and initial client render to prevent hydration mismatch
-      setLang: (lang) => set({ lang }),
-    }),
-    { 
-      name: "egyfinance-lang",
-      skipHydration: true,
-    }
-  )
+  persist((set) => ({ lang: "ar", setLang: (lang) => set({ lang }) }), {
+    name: "egyfinance-lang",
+    skipHydration: true,
+  }),
 );
