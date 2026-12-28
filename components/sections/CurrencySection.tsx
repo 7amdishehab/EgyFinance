@@ -24,7 +24,7 @@ function Converter({ data }: { data: CurrencyData }) {
   const picker = (label: string, value: CurrencyOrEgp, set: (code: CurrencyOrEgp) => void) => (
     <label className="block min-w-0 flex-1">
       <span className="mb-1.5 block text-sm">{label}</span>
-      <select className="field" value={value} onChange={(e) => set(e.target.value as CurrencyOrEgp)}>
+      <select className="field ps-3! pe-1!" value={value} onChange={(e) => set(e.target.value as CurrencyOrEgp)}>
         {ALL.map((code) => (
           <option key={code} value={code}>{currencyName(code, lang)}</option>
         ))}
@@ -96,7 +96,7 @@ export default function CurrencySection() {
                     <th scope="col" className="py-2 ps-3 text-end font-normal">{c.colRate}</th>
                     {history && (
                       <>
-                        <th scope="col" className="py-2 ps-6 text-end font-normal max-sm:hidden">{c.colMonth}</th>
+                        <th scope="col" className="py-2 ps-6 text-start font-normal max-sm:hidden">{c.colMonth}</th>
                         <th scope="col" className="py-2 ps-3 text-end font-normal">{c.colChange}</th>
                       </>
                     )}
@@ -116,8 +116,8 @@ export default function CurrencySection() {
                         </td>
                         {history && (
                           <>
-                            <td className="py-3 ps-6 text-accent max-sm:hidden" dir="ltr">
-                              <Sparkline points={points} className="h-9 w-30" />
+                            <td className="py-3 ps-6 text-accent max-sm:hidden">
+                              <div dir="ltr" className="w-fit"><Sparkline points={points} className="h-9 w-30" /></div>
                             </td>
                             <td className="py-3 ps-3 text-end">{points.length > 1 ? <Change value={rangeChange(points)} /> : "–"}</td>
                           </>
